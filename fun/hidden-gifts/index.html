@@ -88,19 +88,26 @@
       <div class="journey-art art-frame" aria-hidden="true"></div>
     </section>
 
-    <section id="reveal" class="screen panel compact reveal" aria-labelledby="reveal-title" hidden>
-      <div class="reveal-art art-frame" aria-hidden="true"></div>
-      <h1 id="reveal-title" tabindex="-1">Your door is glowing!</h1>
-      <p>Ready to find out what makes you magical?</p>
-      <button class="button primary" id="open-door" type="button"><span aria-hidden="true">✦</span> Open my door</button>
-    </section>
-
-    <section id="result" class="screen panel result-panel" aria-labelledby="result-title" hidden>
-      <div class="result-art" id="result-art" aria-hidden="true">
-        <span class="result-spark spark-one">✦</span><span class="result-spark spark-two">✧</span><span class="result-spark spark-three">✦</span>
-        <span id="result-icon" class="gift-door result-door"></span>
+    <section id="reveal" class="screen panel reveal-panel" aria-labelledby="reveal-title" hidden>
+      <div class="door-scene art-frame" id="door-scene" aria-hidden="true">
+        <div class="door-portal">
+          <span class="door-spark door-spark-top">✦</span>
+          <span class="door-spark door-spark-left">✧</span>
+          <span class="door-spark door-spark-right">✦</span>
+          <span class="door-emblem" id="result-icon"></span>
+        </div>
+        <div class="door-light"></div>
+        <div class="door-leaf door-leaf-left"></div>
+        <div class="door-leaf door-leaf-right"></div>
       </div>
-      <div class="result-copy">
+      <div id="door-intro">
+        <h1 id="reveal-title" tabindex="-1">Your door is glowing!</h1>
+        <p>Ready to see what’s inside?</p>
+        <div class="panel-actions">
+          <button class="button primary" id="open-door" type="button"><span aria-hidden="true">✦</span> Open my door</button>
+        </div>
+      </div>
+      <div id="result" hidden>
         <p id="result-label" class="eyebrow"></p>
         <h1 id="result-title" tabindex="-1"></h1>
         <p id="result-power" class="result-power"></p>

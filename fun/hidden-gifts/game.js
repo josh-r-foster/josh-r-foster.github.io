@@ -135,6 +135,11 @@ const progress = get("progress");
 const nextQuestion = get("next-question");
 const helpDialog = get("help-dialog");
 const leaveDialog = get("leave-dialog");
+const revealScreen = get("reveal");
+const doorScene = get("door-scene");
+const doorIntro = get("door-intro");
+const openDoor = get("open-door");
+const result = get("result");
 
 let screen = get("welcome");
 let playerCount = 1;
@@ -232,8 +237,26 @@ function chooseGift(picks) {
   return [...picks].reverse().find(pick => totals.get(pick) === topScore);
 }
 
-function revealGift() {
+function showDoor() {
+  doorScene.classList.remove("is-open");
+  doorIntro.hidden = false;
+  openDoor.disabled = false;
+  result.hidden = true;
+  revealScreen.setAttribute("aria-labelledby", "reveal-title");
+  show("reveal");
+}
+
+async function revealGift() {
   const gift = gifts[chooseGift(answers)];
+  openDoor.disabled = true;
+  doorScene.style.setProperty("--gift", gift.colour);
+  get("result-icon").textContent = gift.icon;
+  doorScene.classList.add("is-open");
+
+  const leaf = doorScene.querySelector(".door-leaf-left");
+  await Promise.allSettled(leaf.getAnimations().map(animation => animation.finished));
+  if (screen !== revealScreen) return;
+
   results.push(gift);
 
   get("result-label").textContent = playerCount === 1 ? "Your magical gift" : `Player ${results.length}’s magical gift`;
@@ -242,16 +265,16 @@ function revealGift() {
   get("result-reason").textContent = gift.reason;
   get("result-prompt-title").textContent = playerCount === 1 ? "Try your gift" : "Try it together";
   get("result-prompt").textContent = gift.prompt;
-  get("result-art").style.setProperty("--gift", gift.colour);
-  get("result-icon").textContent = gift.icon;
-
   const next = get("result-next");
   if (playerCount === 1) {
     next.textContent = "Play again";
   } else {
     next.textContent = results.length < playerCount ? "Next player" : "See everyone’s gifts";
   }
-  show("result");
+  doorIntro.hidden = true;
+  result.hidden = false;
+  revealScreen.setAttribute("aria-labelledby", "result-title");
+  get("result-title").focus({ preventScroll: true });
 }
 
 function showGroup() {
@@ -276,8 +299,8 @@ get("play-together").addEventListener("click", () => show("setup"));
 get("help-button").addEventListener("click", () => helpDialog.showModal());
 
 get("home-button").addEventListener("click", () => {
-  if (["quiz", "reveal", "handoff"].includes(screen.id) ||
-      (screen.id === "result" && results.length < playerCount)) {
+  const unfinishedReveal = screen === revealScreen && (result.hidden || results.length < playerCount);
+  if (["quiz", "handoff"].includes(screen.id) || unfinishedReveal) {
     leaveDialog.returnValue = "stay";
     leaveDialog.showModal();
     return;
@@ -309,14 +332,14 @@ questionForm.addEventListener("submit", event => {
   if (!answers[questionIndex]) return;
 
   if (questionIndex === questions.length - 1) {
-    show("reveal");
+    showDoor();
   } else {
     questionIndex += 1;
     renderQuestion();
   }
 });
 
-get("open-door").addEventListener("click", revealGift);
+openDoor.addEventListener("click", revealGift);
 get("begin-turn").addEventListener("click", beginTurn);
 get("play-again").addEventListener("click", () => show("setup"));
 
