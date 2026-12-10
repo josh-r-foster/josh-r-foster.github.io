@@ -115,7 +115,7 @@
     font-size: 40px; font-weight: 700; display: flex; align-items: center; justify-content: center;
     background: #fbfaff; letter-spacing: 2px;
   }
-  .answer-box.empty::after { content: "?"; color: #cfc8ea; }
+  #play:not(.hidden) .answer-row:not(.hidden) .answer-box.empty::after { content: "?"; color: #cfc8ea; }
   .answer-box.right { border-color: var(--green); background: var(--good-bg); color: var(--green-dark); }
   .answer-box.shake { animation: shake .4s; }
   @keyframes shake { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
@@ -196,6 +196,7 @@
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   }
 </style>
+<link rel="stylesheet" href="grade-three.css">
 </head>
 <body>
 <div class="wrap">
@@ -205,11 +206,21 @@
     <div class="hero">
       <div class="mascot" aria-hidden="true">🦉</div>
       <h1 id="title">Rhone's Story Math</h1>
-      <p class="sub">Solve fun little stories with times and sharing!</p>
+      <p class="sub">Solve little math adventures with your owl buddy!</p>
       <button class="name-btn" id="nameBtn">Not Rhone? Change name</button>
     </div>
 
     <div class="panel">
+      <h2>Pick an adventure</h2>
+      <div class="choices mode-choices" id="modeChoices">
+        <button class="choice" data-mode="classic"><span class="big">🍪</span>Story Math<small>times &amp; sharing</small></button>
+        <button class="choice" data-mode="grade"><span class="big">🦉</span>Grade 3 Mix<small>with owl hints</small></button>
+        <button class="choice" data-mode="challenge"><span class="big">🧩</span>Challenge<small>look back at the end</small></button>
+      </div>
+      <p class="sub round-intro" id="roundIntro"></p>
+    </div>
+
+    <div class="panel" id="opPanel">
       <h2>What do you want to practice?</h2>
       <div class="choices" id="opChoices">
         <button class="choice" data-op="mult"><span class="big">✖️</span>Times<small>multiply</small></button>
@@ -218,7 +229,7 @@
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="levelPanel">
       <h2>How tricky?</h2>
       <div class="choices" id="levelChoices">
         <button class="choice" data-level="easy"><span class="big">🐣</span>Easy<small>numbers 2–5</small></button>
@@ -227,6 +238,13 @@
       </div>
     </div>
 
+    <div class="panel hidden" id="gradeLevelPanel">
+      <h2>How tricky?</h2>
+      <div class="choices" id="gradeLevelChoices">
+        <button class="choice" data-level="easy"><span class="big">🌱</span>Warm-up<small>start here</small></button>
+        <button class="choice" data-level="medium"><span class="big">🌻</span>Stretch<small>try one more step</small></button>
+      </div>
+    </div>
     <button class="start-btn" id="startBtn">Let's go! ▶</button>
 
     <div class="panel">
@@ -234,8 +252,37 @@
         <h2>📒 My Sticker Book</h2>
         <span id="bookCount"></span>
       </div>
-      <p class="sub" style="font-size:15px;margin:-4px 0 12px">Finish a round of 5 stories to win a new sticker!</p>
+      <p class="sub" style="font-size:15px;margin:-4px 0 12px">Finish any five-question round to earn a sticker!</p>
       <div class="stickers" id="stickerGrid"></div>
+      <details class="save-tools">
+        <summary>Save progress across devices</summary>
+        <p id="saveStatus" class="save-status" role="status"></p>
+        <div id="saveSetup">
+          <p>Ask a grown-up to set up a private save. Keep the recovery code somewhere safe and use it on your other devices.</p>
+          <div class="save-actions">
+            <button class="read-btn" id="newSaveBtn">Create a cloud save</button>
+            <button class="read-btn" id="useSaveBtn" aria-controls="saveConnect" aria-expanded="false">I have a code</button>
+          </div>
+          <form class="save-actions hidden" id="saveConnect">
+            <input id="recoveryInput" type="password" autocomplete="off" spellcheck="false" aria-label="Recovery code" placeholder="Paste recovery code">
+            <button class="read-btn" type="submit" id="connectBtn">Link this device</button>
+          </form>
+        </div>
+        <div id="saveLinked" class="hidden">
+          <p>Save this private code somewhere you can find it again. Use it on a new device to open the same sticker book.</p>
+          <div class="save-actions">
+            <input id="recoveryCode" type="text" readonly autocomplete="off" spellcheck="false" aria-label="Your private recovery code">
+            <button class="read-btn" id="copyCodeBtn">Copy code</button>
+            <button class="read-btn" id="syncBtn">Sync now</button>
+          </div>
+        </div>
+        <div class="save-actions">
+          <button class="name-btn" id="backupBtn">Download a backup</button>
+          <button class="name-btn" id="restoreBtn">Restore a backup</button>
+          <input type="file" id="backupFile" class="hidden" accept=".json,application/json">
+        </div>
+        <p id="saveMessage" class="save-status" role="status"></p>
+      </details>
     </div>
   </section>
 
@@ -255,14 +302,19 @@
           <div style="color:var(--soft-ink);font-size:15px;margin-top:4px" id="storyNum"></div>
         </div>
       </div>
-      <p class="story" id="story"></p>
-      <button class="read-btn" id="readBtn">🔈 Read it to me</button>
+      <p class="story" id="story" tabindex="-1"></p>
+      <div id="visual"></div>
+      <div class="question-actions">
+        <button class="read-btn" id="readBtn">🔈 Read it to me</button>
+        <button class="read-btn hint-btn hidden" id="hintBtn">🦉 A little clue</button>
+      </div>
 
-      <div class="answer-row">
+      <div class="answer-row" id="numberAnswer">
         <div class="answer-box empty" id="answerBox" aria-live="polite"></div>
         <div class="unit" id="unit"></div>
       </div>
 
+      <div class="answers hidden" id="answers"></div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
     </div>
 
@@ -279,18 +331,19 @@
       <button class="key back" data-k="back" aria-label="Delete">⌫</button>
       <button class="key" data-k="0">0</button>
       <button class="key back" data-k="clear" aria-label="Clear">✕</button>
-      <button class="check-btn" id="checkBtn">Check ✔</button>
     </div>
+    <button class="check-btn" id="checkBtn">Check ✔</button>
   </section>
 
   <!-- ================= DONE ================= -->
   <section id="done" class="hidden done">
     <div class="mascot" aria-hidden="true">🦉</div>
-    <h1 id="doneTitle">Round complete!</h1>
+    <h1 id="doneTitle" tabindex="-1">Round complete!</h1>
     <div class="done-stars" id="doneStars"></div>
     <p id="doneMsg"></p>
     <div class="new-sticker" id="newSticker"></div>
     <p id="stickerMsg"></p>
+    <div class="panel review hidden" id="roundReview"></div>
     <div class="btn-row">
       <button class="again" id="againBtn">Play again 🔁</button>
       <button class="home" id="homeBtn">Home 🏠</button>
@@ -299,6 +352,8 @@
 
 </div>
 
+<script src="grade-three.js"></script>
+<script src="progress.js"></script>
 <script>
 (function () {
   "use strict";
@@ -318,8 +373,8 @@
   function $(id) { return document.getElementById(id); }
   function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-  function shuffle(arr) {
-    for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+  function shuffle(arr, random) {
+    for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
     return arr;
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -336,7 +391,12 @@
                   "🍦","🧁","🎨","🎸","👑","💎","🌻","🍉","🐳","🦩","🐝","🦔","⚡","🏰","🐙"];
 
   var playerName = store.get("name", "Rhone");
-  var settings = { op: store.get("op", "mult"), level: store.get("level", "easy") };
+  var settings = {
+    op: store.get("op", "mult"),
+    level: store.get("level", "easy"),
+    gradeLevel: store.get("gradeLevel", "easy"),
+    mode: store.get("mode", "classic")
+  };
   var muted = store.get("muted", false);
 
   /* ---------------- Story templates ----------------
@@ -429,14 +489,15 @@
   var CHARACTERS = ["__NAME__", "__NAME__", "__NAME__", "Luna", "Milo", "Captain Waffles", "Pip the Penguin"];
 
   /* ---------------- Problem generation ---------------- */
-  function makeRound() {
-    var lv = LEVELS[settings.level];
-    var pool = shuffle(TEMPLATES.filter(function (t) { return !t.fixed || (t.fixed >= lv.min && t.fixed <= lv.max); }));
+  function makeRound(session, random) {
+    if (session.mode !== "classic") return GradeThree.makeRound(random, session.level, session.review);
+    var lv = LEVELS[session.level];
+    var pool = shuffle(TEMPLATES.filter(function (t) { return !t.fixed || (t.fixed >= lv.min && t.fixed <= lv.max); }), random);
     var round = [], seen = {};
     for (var i = 0; i < ROUND_SIZE; i++) {
       var tpl = pool[i % pool.length], p, tries = 0;
       do {
-        p = makeProblem(tpl, lv);
+        p = makeProblem(tpl, lv, session.op, random);
         tries++;
       } while (seen[p.key] && tries < 20);
       seen[p.key] = true;
@@ -445,20 +506,23 @@
     return round;
   }
 
-  function makeProblem(tpl, lv) {
-    var a = rand(lv.min, lv.max);
-    var b = tpl.fixed || rand(lv.min, lv.max);
+  function makeProblem(tpl, lv, op, random) {
+    function number(min, max) { return min + Math.floor(random() * (max - min + 1)); }
+    function choose(values) { return values[number(0, values.length - 1)]; }
+    var a = number(lv.min, lv.max);
+    var b = tpl.fixed || number(lv.min, lv.max);
     // On medium/tricky, nudge away from too many 2s so it stays interesting.
-    if (lv.max > 5 && a === 2 && Math.random() < 0.5) a = rand(3, lv.max);
-    if (lv.max > 5 && !tpl.fixed && b === 2 && Math.random() < 0.5) b = rand(3, lv.max);
+    if (lv.max > 5 && a === 2 && random() < 0.5) a = number(3, lv.max);
+    if (lv.max > 5 && !tpl.fixed && b === 2 && random() < 0.5) b = number(3, lv.max);
     var t = a * b;
 
     var type;
-    if (settings.op === "mult") type = "mult";
-    else if (settings.op === "div") type = tpl.share ? pick(["share", "groups"]) : "groups";
-    else type = Math.random() < 0.5 ? "mult" : (tpl.share ? pick(["share", "groups"]) : "groups");
+    if (op === "mult") type = "mult";
+    else if (op === "div") type = tpl.share ? choose(["share", "groups"]) : "groups";
+    else type = random() < 0.5 ? "mult" : (tpl.share ? choose(["share", "groups"]) : "groups");
 
-    var who = pick(CHARACTERS).replace("__NAME__", playerName);
+    var nameText = el("span", null, playerName).innerHTML;
+    var who = choose(CHARACTERS).replace("__NAME__", function () { return nameText; });
     var p = { tpl: tpl, a: a, b: b, t: t, type: type, key: type + a + "x" + b };
     if (type === "mult") {
       p.text = tpl.mult(a, b, who); p.ans = t; p.unit = tpl.is;
@@ -517,7 +581,6 @@
   var sfx = {
     tap:   function () { tones([660], 0.04); },
     right: function () { tones([523, 659, 784]); },
-    oops:  function () { tones([392, 349], 0.14); },
     party: function () { tones([523, 659, 784, 1047, 784, 1047], 0.1); }
   };
 
@@ -553,33 +616,58 @@
   }
 
   /* ---------------- Home ---------------- */
+  var roundDescriptions = {
+    classic: "Little stories with times and sharing.",
+    grade: "Try graphs, shapes, fractions, and more. Your owl has a clue whenever you need one.",
+    challenge: "Five Grade 3 puzzles at your own pace. See how you did at the end."
+  };
+  var S = null;
+  var progress = StoryMathProgress.create(STICKERS, renderHome, renderSaveStatus);
+
   function renderHome() {
     $("title").textContent = playerName + "'s Story Math";
     $("nameBtn").textContent = "Not " + playerName + "? Change name";
+    var classic = settings.mode === "classic";
+    $("roundIntro").textContent = roundDescriptions[settings.mode] || roundDescriptions.classic;
+    var resumed = progress.current(settings.mode);
+    $("startBtn").textContent = resumed ? "Keep going ▶" : "Let's go! ▶";
+    $("levelPanel").classList.toggle("hidden", !classic || Boolean(resumed));
+    $("gradeLevelPanel").classList.toggle("hidden", classic || Boolean(resumed));
+    $("opPanel").classList.toggle("hidden", !classic || Boolean(resumed));
+    document.querySelectorAll("#modeChoices .choice").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.mode === settings.mode);
+    });
     document.querySelectorAll("#opChoices .choice").forEach(function (b) {
-      b.setAttribute("aria-pressed", b.dataset.op === settings.op ? "true" : "false");
+      b.setAttribute("aria-pressed", b.dataset.op === settings.op);
     });
-    document.querySelectorAll("#levelChoices .choice").forEach(function (b) {
-      b.setAttribute("aria-pressed", b.dataset.level === settings.level ? "true" : "false");
+    document.querySelectorAll("#levelChoices .choice, #gradeLevelChoices .choice").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.level === (classic ? settings.level : settings.gradeLevel));
     });
-    var owned = store.get("stickers", []);
-    var grid = $("stickerGrid"); grid.innerHTML = "";
-    STICKERS.forEach(function (s) {
-      var have = owned.indexOf(s) !== -1;
-      grid.appendChild(el("div", "sticker" + (have ? "" : " empty"), have ? s : "?"));
+    var book = progress.summary();
+    var grid = $("stickerGrid");
+    grid.replaceChildren();
+    STICKERS.forEach(function (sticker) {
+      var have = book.stickers.includes(sticker);
+      grid.appendChild(el("div", "sticker" + (have ? "" : " empty"), have ? sticker : "?"));
     });
-    var stars = store.get("totalStars", 0);
-    $("bookCount").textContent = owned.length + " / " + STICKERS.length + " stickers · ⭐ " + stars + " stars";
+    $("bookCount").textContent = book.stickers.length + " / " + STICKERS.length + " stickers · ⭐ " + book.stars + " stars";
   }
 
-  $("opChoices").addEventListener("click", function (e) {
-    var b = e.target.closest(".choice"); if (!b) return;
-    settings.op = b.dataset.op; store.set("op", settings.op); sfx.tap(); renderHome();
-  });
-  $("levelChoices").addEventListener("click", function (e) {
-    var b = e.target.closest(".choice"); if (!b) return;
-    settings.level = b.dataset.level; store.set("level", settings.level); sfx.tap(); renderHome();
-  });
+  function saveSetting(container, key, attribute) {
+    $(container).addEventListener("click", function (event) {
+      var choice = event.target.closest(".choice");
+      if (!choice) return;
+      settings[key] = choice.dataset[attribute];
+      store.set(key, settings[key]);
+      sfx.tap();
+      renderHome();
+    });
+  }
+
+  saveSetting("modeChoices", "mode", "mode");
+  saveSetting("opChoices", "op", "op");
+  saveSetting("levelChoices", "level", "level");
+  saveSetting("gradeLevelChoices", "gradeLevel", "level");
   $("nameBtn").addEventListener("click", function () {
     var v = window.prompt("What's your name?", playerName);
     if (v && v.trim()) { playerName = v.trim().slice(0, 20); store.set("name", playerName); renderHome(); }
@@ -587,40 +675,91 @@
   $("startBtn").addEventListener("click", startRound);
 
   /* ---------------- Play ---------------- */
-  var S = null;
-
-  function startRound() {
-    S = { round: makeRound(), idx: 0, stars: 0, results: [] };
-    show("play");
-    loadProblem();
+  function roundRandom(id) {
+    var seed = 2166136261;
+    for (var char of id) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
+    return function () {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
   }
 
+  function startRound() {
+    var mode = settings.mode;
+    var saved = progress.current(mode);
+    S = Object.assign({
+      id: StoryMathProgress.newRoundId(),
+      level: mode === "classic" ? settings.level : settings.gradeLevel,
+      op: settings.op,
+      review: mode === "grade" ? progress.summary().review : [],
+      practice: [], index: 0, revision: 0, updated: 0, results: [], responses: [],
+      input: "", choice: [], tries: 0, hintUsed: false
+    }, saved ? structuredClone(saved) : null, { mode: mode });
+    S.round = makeRound(S, roundRandom(S.id));
+    show("play");
+    loadProblem();
+    if (!saved) saveRound();
+  }
+
+  function saveRound() {
+    S.updated = Math.max(Date.now(), S.updated + 1);
+    S.revision++;
+    var session = Object.assign({}, S);
+    delete session.round;
+    progress.save(S.mode, session);
+  }
+
+  function problem() { return S.round[S.index]; }
+  function numeric(p) { return !p.skill || p.type === "number"; }
+  function solved() { return Boolean(S.results[S.index]); }
+
   function renderProgress() {
-    var bar = $("progress"); bar.innerHTML = "";
+    var challenge = S.mode === "challenge";
+    var bar = $("progress"); bar.replaceChildren();
     for (var i = 0; i < ROUND_SIZE; i++) {
-      var r = S.results[i];
-      var d = el("div", "dot" + (i === S.idx && r === undefined ? " now" : ""), r === "star" ? "⭐" : r === "ok" ? "💜" : "");
-      if (i === S.idx && r !== undefined) d.classList.add("pop");
-      bar.appendChild(d);
+      var result = S.results[i];
+      var symbol = result ? (challenge ? "✓" : result === "star" ? "⭐" : "💜") : "";
+      var dot = el("div", "dot" + (i === S.index && !result ? " now" : ""), symbol);
+      if (i === S.index && result) dot.classList.add("pop");
+      dot.setAttribute("aria-hidden", "true");
+      bar.append(dot);
     }
   }
 
   function loadProblem() {
-    var p = S.round[S.idx];
-    S.input = ""; S.tries = 0; S.solved = false;
-    $("sceneIcon").textContent = p.tpl.icon;
+    var p = problem();
+    $("sceneIcon").textContent = p.skill ? p.icon : p.tpl.icon;
     var badge = $("badge");
-    badge.className = "badge " + (p.type === "mult" ? "mult" : "div");
-    badge.textContent = p.type === "mult" ? "✖️ Times story" : "➗ Sharing story";
-    $("storyNum").textContent = "Story " + (S.idx + 1) + " of " + ROUND_SIZE;
-    $("story").innerHTML = p.text;
-    $("unit").textContent = p.unit;
-    $("feedback").innerHTML = "";
-    $("pad").classList.remove("locked");
-    var cb = $("checkBtn"); cb.textContent = "Check ✔"; cb.classList.remove("next");
-    $("answerBox").classList.remove("right");
+    badge.className = "badge " + (p.skill ? "grade" : p.type === "mult" ? "mult" : "div");
+    badge.textContent = p.skill ? p.badge : p.type === "mult" ? "✖️ Times story" : "➗ Sharing story";
+    $("storyNum").textContent = (p.skill ? "Puzzle " : "Story ") + (S.index + 1) + " of " + ROUND_SIZE;
+    if (p.skill) $("story").textContent = p.text;
+    else $("story").innerHTML = p.text;
+    $("visual").replaceChildren();
+    if (p.visual) $("visual").append(GradeThree.graphic(p.visual));
+    $("numberAnswer").classList.toggle("hidden", !numeric(p));
+    $("pad").classList.toggle("hidden", !numeric(p));
+    $("answers").classList.toggle("hidden", numeric(p));
+    $("unit").textContent = p.unit || "";
+    $("feedback").replaceChildren();
+    $("hintBtn").classList.toggle("hidden", S.mode !== "grade" || solved());
+    $("pad").classList.toggle("locked", solved());
+    $("answerBox").classList.toggle("right", solved() && S.mode !== "challenge" && S.results[S.index] === "star");
+    $("checkBtn").classList.toggle("next", solved());
+    $("checkBtn").textContent = solved() ? nextLabel() : S.mode === "challenge" ? "Save answer ✓" : "Check ✔";
+    renderOptions(p);
     updateAnswer();
     renderProgress();
+    if (solved()) {
+      if (S.mode === "challenge") challengeFeedback();
+      else if (p.skill) gradeResolution(S.results[S.index] === "star");
+      else classicResolution(S.results[S.index] === "star");
+    } else if (p.skill && (S.hintUsed || S.tries)) {
+      gradeClue(S.tries ? "Good effort. Let's try one step together." : "Here's one place to start.");
+    } else if (S.tries) {
+      classicClue("");
+    }
+    $("story").focus({ preventScroll: true });
   }
 
   function updateAnswer() {
@@ -630,12 +769,85 @@
   }
 
   function press(k) {
-    if (!S || S.solved) return;
+    if (!S || solved() || !numeric(problem())) return;
     if (k === "back") S.input = S.input.slice(0, -1);
     else if (k === "clear") S.input = "";
     else if (S.input.length < 3) S.input = (S.input === "0" ? "" : S.input) + k;
     sfx.tap();
     updateAnswer();
+    saveRound();
+  }
+
+  function renderOptions(p) {
+    var container = $("answers");
+    container.replaceChildren();
+    if (numeric(p)) return;
+    if (p.type === "select") {
+      var select = el("select", "answer-select");
+      select.setAttribute("aria-label", "Choose an answer");
+      var prompt = el("option", null, "Choose an answer");
+      prompt.value = "";
+      prompt.disabled = true;
+      select.append(prompt);
+      p.options.forEach(function (choice) {
+        var option = el("option", null, choice.label);
+        option.value = choice.id;
+        select.append(option);
+      });
+      select.addEventListener("change", function () { S.choice = [select.value]; saveRound(); });
+      container.append(select);
+    } else {
+      if (p.type !== "single") {
+        container.append(el("p", "answer-help", p.type === "order" ?
+          "Tap the choices in order. Tap again to undo." : "Choose both answers."));
+      }
+      p.options.forEach(function (choice) {
+        var button = el("button", "answer-option");
+        button.dataset.choice = choice.id;
+        button.append(el("span", "rank"), el("span", null, choice.label));
+        button.addEventListener("click", function () { chooseOption(p, choice.id); });
+        container.append(button);
+      });
+      if (p.type === "order") {
+        var clear = el("button", "name-btn order-clear", "Clear order");
+        clear.addEventListener("click", function () { S.choice = []; refreshOptions(p); saveRound(); });
+        container.append(clear);
+      }
+    }
+    refreshOptions(p);
+  }
+
+  function refreshOptions(p) {
+    var container = $("answers");
+    var select = container.querySelector("select");
+    if (select) {
+      select.value = S.choice[0] || "";
+      select.disabled = solved();
+    }
+    container.querySelectorAll(".answer-option").forEach(function (button) {
+      var rank = S.choice.indexOf(button.dataset.choice);
+      button.disabled = solved();
+      button.setAttribute("aria-pressed", rank !== -1);
+      button.classList.toggle("correct", solved() && S.mode !== "challenge" && p.answer.includes(button.dataset.choice));
+      button.querySelector(".rank").textContent = p.type === "order" && rank !== -1 ? (rank + 1) + "." : "";
+    });
+    var clear = container.querySelector(".order-clear");
+    if (clear) clear.disabled = solved();
+  }
+
+  function chooseOption(p, id) {
+    if (solved()) return;
+    var index = S.choice.indexOf(id);
+    if (p.type === "order") {
+      if (index === -1) S.choice.push(id);
+      else S.choice.splice(index, 1);
+    } else if (p.type === "multiple") {
+      if (index === -1) S.choice.push(id);
+      else S.choice.splice(index, 1);
+    } else S.choice = [id];
+    sfx.tap();
+    refreshOptions(p);
+    saveRound();
   }
 
   function bubble(kind, who, html) {
@@ -661,109 +873,249 @@
     return wrap;
   }
 
-  var PRAISE = ["Awesome!", "You got it!", "Super smart!", "Math wizard! 🧙", "Nailed it!", "Woo-hoo!", "Brilliant!", "High five! 🙌"];
-  var OOPS = ["Hmm, not quite — here's a clue!", "Good try! Let's use a hint.", "So close! Want a clue?"];
+  var PRAISE = ["Nice work!", "You figured it out!", "Good thinking!", "Look what you solved!", "High five! 🙌"];
+
+  function classicClue(direction) {
+    var p = problem();
+    $("feedback").replaceChildren(bubble("hint", "🦉", "<b>Good try. Let's take it one step at a time.</b> " +
+      direction + "<br>" + hintText(p)));
+    if (S.tries >= 2) $("feedback").append(picture(p));
+  }
+
+  function classicResolution(correct) {
+    var p = problem();
+    var intro = correct ? (S.tries ? "You stuck with it and figured it out!" : pick(PRAISE)) :
+      "This one took some practice. Let's look at how it works.";
+    $("feedback").replaceChildren(bubble(correct ? "good" : "hint", "🦉",
+      "<b>" + intro + "</b><br><span class='eq'>" + p.eq + "</span>"), picture(p, true));
+  }
+
+  function gradeClue(intro) {
+    $("feedback").replaceChildren(bubble("hint", "🦉", "<b>" + intro + "</b><br>" + problem().hint));
+  }
+
+  function gradeResolution(correct) {
+    var intro = correct ? (S.hintUsed || S.tries ? "You used a clue and figured it out!" : pick(PRAISE)) :
+      "Let's solve this one together. You can try a new one like it next round.";
+    $("feedback").replaceChildren(bubble(correct ? "good" : "hint", "🦉",
+      "<b>" + intro + "</b><br>" + problem().explanation));
+  }
+
+  function challengeFeedback() {
+    $("feedback").replaceChildren(bubble("good", "🦉", "Answer saved. Take your time on the next one!"));
+  }
+
+  function nextLabel() {
+    return S.index === ROUND_SIZE - 1 ? "Finish round 🎉" : problem().skill ? "Next puzzle ➜" : "Next story ➜";
+  }
 
   function check() {
     if (!S) return;
-    if (S.solved) { next(); return; }
-    var box = $("answerBox");
-    if (S.input === "") {
-      box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+    if (solved()) { next(); return; }
+    var p = problem();
+    var response = numeric(p) ? (S.input ? [S.input] : []) : S.choice.slice();
+    if (!response.length || (p.type === "order" && response.length < p.options.length)) {
+      $("feedback").replaceChildren(bubble("hint", "🦉",
+        p.type === "order" ? "Tap each choice to put it in order." : "Choose an answer when you're ready."));
       return;
     }
-    var p = S.round[S.idx];
-    var v = parseInt(S.input, 10);
-    var fb = $("feedback");
 
-    if (v === p.ans) {
-      S.solved = true;
-      var firstTry = S.tries === 0;
-      S.results[S.idx] = "star"; S.stars++;
-      box.classList.add("right");
-      fb.innerHTML = "";
-      fb.appendChild(bubble("good", "🦉",
-        "<b>" + pick(PRAISE) + "</b> " + (firstTry ? "First try! " : "You kept trying and got it! ") +
-        "<br><span class='eq'>" + p.eq + "</span>"));
-      fb.appendChild(picture(p, true));
-      sfx.right(); confetti(firstTry ? 30 : 18);
+    var answer = p.skill ? p.answer : [String(p.ans)];
+    var correct = response.length === answer.length && response.every(function (value, index) {
+      return p.type === "multiple" ? answer.includes(value) : value === answer[index];
+    });
+    var challenge = S.mode === "challenge";
+    if (correct || challenge || S.tries >= 2) {
+      if (!correct && !challenge) S.tries++;
+      S.results[S.index] = correct ? "star" : "ok";
+      S.responses[S.index] = response;
+      if (p.skill && (!correct || S.hintUsed || S.tries)) S.practice.push(p.skill);
+      if (!challenge && !correct && numeric(p)) S.input = answer[0];
+      if (challenge) challengeFeedback();
+      else if (p.skill) gradeResolution(correct);
+      else classicResolution(correct);
+      if (correct && !challenge) {
+        $("answerBox").classList.add("right");
+        sfx.right();
+        confetti(S.tries || S.hintUsed ? 18 : 25);
+      }
       finishProblem();
-      return;
-    }
-
-    S.tries++;
-    sfx.oops();
-    var dir = v > p.ans ? "That's a little too big." : "That's a little too small.";
-    var shown = S.input;
-    S.input = ""; updateAnswer();
-    box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
-    fb.innerHTML = "";
-
-    if (S.tries === 1) {
-      fb.appendChild(bubble("hint", "🦉", "<b>" + pick(OOPS) + "</b> " + dir + "<br>" + hintText(p)));
-    } else if (S.tries === 2) {
-      fb.appendChild(bubble("hint", "🦉", "<b>" + shown + " isn't it.</b> " + dir + " Let's draw it! Count the picture to help you." +
-        "<br>" + hintText(p)));
-      fb.appendChild(picture(p));
     } else {
-      S.solved = true;
-      S.results[S.idx] = "ok";
-      S.input = String(p.ans); updateAnswer();
-      fb.appendChild(bubble("hint", "🦉",
-        "That one was tricky! The answer is <b>" + p.ans + "</b>. Look at the picture and see how it works:" +
-        "<br><span class='eq'>" + p.eq + "</span><br>You'll get the next one! 💪"));
-      fb.appendChild(picture(p, true));
-      finishProblem();
+      S.tries++;
+      if (!p.skill) {
+        var direction = Number(S.input) > p.ans ? "That's a little too big." : "That's a little too small.";
+        S.input = "";
+        updateAnswer();
+        classicClue(direction);
+      } else {
+        gradeClue(S.tries === 1 ? "Good effort. Try this clue." : "Take your time. Here's a step you can try.");
+      }
     }
+    saveRound();
   }
 
   function finishProblem() {
     $("pad").classList.add("locked");
-    var cb = $("checkBtn");
-    cb.classList.add("next");
-    cb.textContent = S.idx === ROUND_SIZE - 1 ? "Finish round 🎉" : "Next story ➜";
+    $("hintBtn").classList.add("hidden");
+    $("checkBtn").classList.add("next");
+    $("checkBtn").textContent = nextLabel();
+    updateAnswer();
+    refreshOptions(problem());
     renderProgress();
   }
 
-  function next() {
+  function stopSpeaking() {
     try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
-    S.idx++;
-    if (S.idx >= ROUND_SIZE) { endRound(); return; }
+  }
+
+  function next() {
+    stopSpeaking();
+    if (S.index === ROUND_SIZE - 1) { endRound(); return; }
+    S.index++;
+    S.input = ""; S.tries = 0; S.choice = []; S.hintUsed = false;
     loadProblem();
+    saveRound();
   }
 
   function endRound() {
-    var total = store.get("totalStars", 0) + S.stars;
-    store.set("totalStars", total);
-
-    var stars = "";
-    for (var i = 0; i < ROUND_SIZE; i++) stars += S.results[i] === "star" ? "⭐" : "💜";
-    $("doneStars").textContent = stars;
-
-    var msg;
-    if (S.stars === ROUND_SIZE) msg = "All " + ROUND_SIZE + " stars! You're a story math superstar, " + playerName + "!";
-    else if (S.stars >= 3) msg = "You earned " + S.stars + " stars. Great job, " + playerName + "!";
-    else msg = "You earned " + S.stars + " star" + (S.stars === 1 ? "" : "s") + " and practiced hard. Every story makes your brain stronger!";
-    $("doneTitle").textContent = S.stars === ROUND_SIZE ? "Perfect round!" : "Round complete!";
-    $("doneMsg").textContent = msg;
-
-    var owned = store.get("stickers", []);
-    var unowned = STICKERS.filter(function (s) { return owned.indexOf(s) === -1; });
-    var sticker;
-    if (unowned.length) {
-      sticker = pick(unowned); owned.push(sticker); store.set("stickers", owned);
-      $("stickerMsg").textContent = "New sticker for your book! (" + owned.length + " of " + STICKERS.length + ")";
-    } else {
-      sticker = pick(STICKERS);
-      $("stickerMsg").textContent = "You've collected every sticker! Here's a bonus high five! 🙌";
-    }
+    var stars = S.results.filter(function (result) { return result === "star"; }).length;
+    var book = progress.complete(S.mode, S.id, stars, S.practice);
+    $("doneStars").textContent = S.results.map(function (result) { return result === "star" ? "⭐" : "💜"; }).join("");
+    $("doneTitle").textContent = "Round complete!";
+    $("doneMsg").textContent = stars === ROUND_SIZE ?
+      "You solved all five! High five, " + playerName + "!" :
+      "You finished all five, " + playerName + "! Every puzzle you work through is practice.";
+    $("stickerMsg").textContent = book.stickers.length === STICKERS.length ?
+      "Your sticker book is full! Here's a celebration sticker." :
+      "A sticker for your book! (" + book.stickers.length + " of " + STICKERS.length + ")";
     var ns = $("newSticker");
-    ns.textContent = sticker;
+    ns.textContent = book.awards[S.id];
     ns.style.animation = "none"; void ns.offsetWidth; ns.style.animation = "";
-
+    renderRoundReview();
     show("done");
-    sfx.party(); confetti(70);
+    $("doneTitle").focus({ preventScroll: true });
+    sfx.party(); confetti(65);
   }
+
+  function renderRoundReview() {
+    var panel = $("roundReview");
+    panel.replaceChildren();
+    var review = S.round.map(function (p, index) { return { p: p, index: index }; }).filter(function (row) {
+      return row.p.skill && S.practice.includes(row.p.skill);
+    });
+    panel.classList.toggle("hidden", !review.length);
+    if (!review.length) return;
+    panel.append(el("h2", null, "Look back with the owl"));
+    review.forEach(function (row) {
+      var p = row.p;
+      var article = el("article");
+      article.append(el("h3", null, GradeThree.skillLabels[p.skill]), el("p", null, p.text));
+      if (p.visual) article.append(GradeThree.graphic(p.visual));
+      var picked = (S.responses[row.index] || []).map(function (id) {
+        return p.options?.find(function (option) { return option.id === id; })?.label || id;
+      }).join(p.type === "order" ? " → " : ", ");
+      if (picked && S.results[row.index] !== "star") article.append(el("p", null, "You tried " + picked + "."));
+      article.append(el("p", null, p.explanation));
+      panel.append(article);
+    });
+    if (S.mode === "challenge") {
+      var guided = el("button", "read-btn", "Try similar puzzles with clues");
+      guided.addEventListener("click", function () {
+        settings.mode = "grade";
+        store.set("mode", settings.mode);
+        startRound();
+      });
+      panel.append(guided);
+    }
+  }
+
+  /* ---------------- Backups and device links ---------------- */
+  function renderSaveStatus(info) {
+    var messages = {
+      local: "Progress is saved on this device.",
+      pending: "Saving across devices…",
+      saved: "Progress is saved across devices.",
+      offline: "Cloud sync is waiting. Keep playing and we’ll try again when you’re online.",
+      "keep-code": "Copy your code now to reconnect to the cloud save later."
+    };
+    $("saveStatus").textContent = !info.localOK && info.state !== "saved" ?
+      "This browser couldn’t store progress. Use a cloud save or download a backup." : messages[info.state];
+    $("saveSetup").classList.toggle("hidden", Boolean(info.recovery));
+    $("saveLinked").classList.toggle("hidden", !info.recovery);
+    if (info.recovery) $("recoveryCode").value = info.recovery;
+  }
+
+  async function connectSave(code) {
+    $("newSaveBtn").disabled = true;
+    $("connectBtn").disabled = true;
+    $("saveMessage").textContent = "Connecting…";
+    try {
+      await progress.connect(code);
+      if (code) selectRecentMode();
+      $("recoveryInput").value = "";
+      $("saveMessage").textContent = "Connected. Keep the recovery code somewhere safe.";
+    } catch (error) {
+      $("saveMessage").textContent = error.name === "TypeError" || error.name === "TimeoutError" ?
+        "We couldn’t reach the cloud save. Please try again." : error.message;
+    } finally {
+      $("newSaveBtn").disabled = false;
+      $("connectBtn").disabled = false;
+    }
+  }
+
+  function selectRecentMode() {
+    var mode = progress.summary().recentMode;
+    if (!mode) return;
+    settings.mode = mode;
+    store.set("mode", mode);
+    renderHome();
+  }
+
+  $("newSaveBtn").addEventListener("click", function () { connectSave(); });
+  $("useSaveBtn").addEventListener("click", function () {
+    $("saveConnect").classList.remove("hidden");
+    $("useSaveBtn").setAttribute("aria-expanded", "true");
+    $("recoveryInput").focus();
+  });
+  $("saveConnect").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var code = $("recoveryInput").value.trim();
+    if (code) connectSave(code);
+    else $("saveMessage").textContent = "Paste your recovery code first.";
+  });
+  $("copyCodeBtn").addEventListener("click", async function () {
+    try {
+      await navigator.clipboard.writeText($("recoveryCode").value);
+      $("saveMessage").textContent = "Recovery code copied.";
+    } catch {
+      $("recoveryCode").select();
+      $("saveMessage").textContent = "Select and copy the recovery code.";
+    }
+  });
+  $("syncBtn").addEventListener("click", function () { progress.sync(); });
+  $("backupBtn").addEventListener("click", function () {
+    var link = el("a");
+    var url = URL.createObjectURL(new Blob([progress.backup()], { type: "application/json" }));
+    link.href = url;
+    link.download = "story-math-backup.json";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+  $("restoreBtn").addEventListener("click", function () { $("backupFile").click(); });
+  $("backupFile").addEventListener("change", async function (event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    try {
+      progress.restore(await file.text());
+      selectRecentMode();
+      $("saveMessage").textContent = "Backup added to your progress.";
+    } catch {
+      $("saveMessage").textContent = "That file couldn’t be restored. Choose a Story Math backup.";
+    }
+    event.target.value = "";
+  });
 
   /* ---------------- Wiring ---------------- */
   $("pad").addEventListener("click", function (e) {
@@ -772,26 +1124,36 @@
   $("checkBtn").addEventListener("click", check);
   $("readBtn").addEventListener("click", function () {
     if (!S) return;
-    var p = S.round[S.idx];
-    speak(p.text);
+    var p = problem();
+    speak($("story").textContent + " " + GradeThree.describe(p.visual));
   });
-  $("quitBtn").addEventListener("click", function () {
-    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
-    S = null; renderHome(); show("home");
+  $("hintBtn").addEventListener("click", function () {
+    if (!S || solved() || S.mode !== "grade") return;
+    S.hintUsed = true;
+    gradeClue("Here's one place to start.");
+    saveRound();
   });
+  function leaveRound() {
+    stopSpeaking();
+    S = null;
+    renderHome();
+    show("home");
+    $("startBtn").focus({ preventScroll: true });
+  }
+  $("quitBtn").addEventListener("click", leaveRound);
+  $("homeBtn").addEventListener("click", leaveRound);
   function renderMute() { $("muteBtn").textContent = muted ? "🔇" : "🔊"; }
   $("muteBtn").addEventListener("click", function () { muted = !muted; store.set("muted", muted); renderMute(); });
   $("againBtn").addEventListener("click", startRound);
-  $("homeBtn").addEventListener("click", function () { S = null; renderHome(); show("home"); });
 
   document.addEventListener("keydown", function (e) {
-    if ($("play").classList.contains("hidden") || !S) {
-      if (e.key === "Enter" && !$("done").classList.contains("hidden")) { e.preventDefault(); startRound(); }
-      return;
+    if ($("play").classList.contains("hidden") || !S || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (numeric(problem()) && /^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); }
+    else if (numeric(problem()) && e.key === "Backspace") { press("back"); e.preventDefault(); }
+    else if (e.key === "Enter" && (!e.target.closest || !e.target.closest("button:not(.key), select"))) {
+      check();
+      e.preventDefault();
     }
-    if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); }
-    else if (e.key === "Backspace") { press("back"); e.preventDefault(); }
-    else if (e.key === "Enter") { check(); e.preventDefault(); }
   });
 
   if (!("speechSynthesis" in window)) $("readBtn").classList.add("hidden");
