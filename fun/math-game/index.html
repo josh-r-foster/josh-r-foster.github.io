@@ -249,12 +249,12 @@
 
     <div class="panel">
       <div class="book-head">
-        <h2>📒 My Sticker Book</h2>
+        <h2 id="bookHeading" tabindex="-1">📒 My Sticker Book</h2>
         <span id="bookCount"></span>
       </div>
       <p class="sub" style="font-size:15px;margin:-4px 0 12px">Finish any five-question round to earn a sticker!</p>
       <div class="stickers" id="stickerGrid"></div>
-      <details class="save-tools">
+      <details class="save-tools" id="saveTools">
         <summary>Save progress across devices</summary>
         <p id="saveStatus" class="save-status" role="status"></p>
         <div id="saveSetup">
@@ -353,7 +353,7 @@
 </div>
 
 <script src="grade-three.js"></script>
-<script src="progress.js"></script>
+<script src="progress.js?v=private-link-1"></script>
 <script>
 (function () {
   "use strict";
@@ -1030,6 +1030,8 @@
   }
 
   /* ---------------- Backups and device links ---------------- */
+  var saveInvite = location.hash.match(/^#save=([A-Za-z0-9_-]{138})$/)?.[1] || "";
+
   function renderSaveStatus(info) {
     var messages = {
       local: "Progress is saved on this device.",
@@ -1050,10 +1052,17 @@
     $("connectBtn").disabled = true;
     $("saveMessage").textContent = "Connecting…";
     try {
-      await progress.connect(code);
+      var invite = code ? saveInvite : "";
+      await progress.connect(code, invite);
       if (code) selectRecentMode();
       $("recoveryInput").value = "";
       $("saveMessage").textContent = "Connected. Keep the recovery code somewhere safe.";
+      if (invite) {
+        history.replaceState(history.state, "", location.pathname + location.search);
+        saveInvite = "";
+        $("saveTools").open = false;
+        $("bookHeading").focus();
+      }
     } catch (error) {
       $("saveMessage").textContent = error.name === "TypeError" || error.name === "TimeoutError" ?
         "We couldn’t reach the cloud save. Please try again." : error.message;
@@ -1072,16 +1081,18 @@
   }
 
   $("newSaveBtn").addEventListener("click", function () { connectSave(); });
-  $("useSaveBtn").addEventListener("click", function () {
+  function showCodeForm() {
     $("saveConnect").classList.remove("hidden");
     $("useSaveBtn").setAttribute("aria-expanded", "true");
     $("recoveryInput").focus();
-  });
+  }
+
+  $("useSaveBtn").addEventListener("click", showCodeForm);
   $("saveConnect").addEventListener("submit", function (event) {
     event.preventDefault();
     var code = $("recoveryInput").value.trim();
     if (code) connectSave(code);
-    else $("saveMessage").textContent = "Paste your recovery code first.";
+    else $("saveMessage").textContent = "Enter your save code first.";
   });
   $("copyCodeBtn").addEventListener("click", async function () {
     try {
@@ -1159,6 +1170,21 @@
   if (!("speechSynthesis" in window)) $("readBtn").classList.add("hidden");
   renderMute();
   renderHome();
+  if (saveInvite) {
+    $("saveTools").open = true;
+    if ($("saveSetup").classList.contains("hidden")) {
+      $("saveMessage").textContent = "This device is already linked to a cloud save.";
+    } else {
+      $("newSaveBtn").classList.add("hidden");
+      $("useSaveBtn").classList.add("hidden");
+      $("recoveryInput").inputMode = "numeric";
+      $("recoveryInput").maxLength = 4;
+      $("recoveryInput").placeholder = "Four-digit code";
+      $("recoveryInput").setAttribute("aria-label", "Four-digit code");
+      $("saveMessage").textContent = "Enter the four-digit code to open the saved sticker book.";
+      showCodeForm();
+    }
+  }
 })();
 </script>
 </body>

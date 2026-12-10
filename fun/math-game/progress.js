@@ -164,6 +164,28 @@
     return response.json();
   }
 
+  async function recoveryCodeFromInvite(invite, pin) {
+    if (!/^\d{4}$/.test(pin)) throw new Error("Enter the four digits from your private link.");
+    try {
+      // v1 contains a 32-byte private salt, a 12-byte IV, and an encrypted recovery code.
+      const bytes = decode(invite);
+      if (bytes.length !== 103) throw new Error("Invalid invite");
+      const material = await crypto.subtle.importKey(
+        "raw", new TextEncoder().encode("storymath/invite/v1/" + pin), "PBKDF2", false, ["deriveKey"]
+      );
+      const key = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: bytes.subarray(0, 32), iterations: 150_000, hash: "SHA-256" },
+        material, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
+      );
+      const raw = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: bytes.subarray(32, 44) }, key, bytes.subarray(44)
+      );
+      return new TextDecoder().decode(raw);
+    } catch {
+      throw new Error("That code didn’t unlock this link. Check the four digits and try again.");
+    }
+  }
+
   function create(stickers, onChange, onStatus) {
     let recovery = read(recoveryKey);
     recovery = typeof recovery === "string" && codePattern.test(recovery) ? recovery : null;
@@ -239,12 +261,16 @@
       }
     }
 
-    async function connect(code) {
+    async function connect(code, invite) {
       if (recovery) return;
       code = code?.trim();
-      const fresh = !code;
+      const fresh = !code && !invite;
       if (fresh) code = encode(crypto.getRandomValues(new Uint8Array(32)));
-      if (!codePattern.test(code)) throw new Error("Paste the complete recovery code.");
+      else if (invite) code = await recoveryCodeFromInvite(invite, code);
+      else if (/^\d{4}$/.test(code)) throw new Error("Open your private game link to use the four-digit code.");
+      if (typeof code !== "string" || !codePattern.test(code)) {
+        throw new Error("Paste the complete recovery code.");
+      }
       const { token, key } = await keys(code);
       if (fresh) {
         const saved = await request(token, { version: 0, save: await encrypt(state, key) });
