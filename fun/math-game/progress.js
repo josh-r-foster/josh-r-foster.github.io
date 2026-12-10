@@ -189,6 +189,7 @@
   function create(stickers, onChange, onStatus) {
     let recovery = read(recoveryKey);
     recovery = typeof recovery === "string" && codePattern.test(recovery) ? recovery : null;
+    let recoveryStored = Boolean(recovery);
     let stored = normalize(read(progressKey));
     let state = stored || normalize({ version: 1 });
     let status = recovery ? "pending" : "local";
@@ -209,7 +210,7 @@
     let localOK = write(progressKey, state);
     function updateStatus(next) {
       status = next;
-      onStatus({ state: status, localOK, recovery });
+      onStatus({ state: status, localOK, recovery, recoveryStored });
     }
 
     function setState(next) {
@@ -281,9 +282,8 @@
         setState(merge(state, await decrypt(cloud.save, key)));
       }
       recovery = code;
-      const keyStored = write(recoveryKey, recovery);
+      recoveryStored = write(recoveryKey, recovery);
       schedule();
-      if (!keyStored) updateStatus("keep-code");
     }
 
     function summary() {

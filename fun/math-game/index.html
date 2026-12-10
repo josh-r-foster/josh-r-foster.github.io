@@ -73,6 +73,11 @@
 
   .book-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .book-head span { color: var(--soft-ink); font-size: 15px; }
+  .device-status {
+    display: inline-block; margin: 0 0 10px; border-radius: 12px; padding: 7px 11px;
+    background: var(--good-bg); color: #1b6441; font-size: 15px; font-weight: 600;
+  }
+  .device-status:empty, #saveMessage:empty { display: none; }
   .stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; }
   .sticker {
     aspect-ratio: 1; border-radius: 14px; display: flex; align-items: center; justify-content: center;
@@ -252,6 +257,7 @@
         <h2 id="bookHeading" tabindex="-1">📒 My Sticker Book</h2>
         <span id="bookCount"></span>
       </div>
+      <div role="status"><p class="device-status" id="deviceStatus"></p></div>
       <p class="sub" style="font-size:15px;margin:-4px 0 12px">Finish any five-question round to earn a sticker!</p>
       <div class="stickers" id="stickerGrid"></div>
       <details class="save-tools" id="saveTools">
@@ -264,10 +270,12 @@
             <button class="read-btn" id="useSaveBtn" aria-controls="saveConnect" aria-expanded="false">I have a code</button>
           </div>
           <form class="save-actions hidden" id="saveConnect">
-            <input id="recoveryInput" type="password" autocomplete="off" spellcheck="false" aria-label="Recovery code" placeholder="Paste recovery code">
+            <input id="recoveryInput" type="password" autocomplete="off" spellcheck="false"
+                   aria-label="Recovery code" aria-describedby="saveMessage" placeholder="Paste recovery code">
             <button class="read-btn" type="submit" id="connectBtn">Link this device</button>
           </form>
         </div>
+        <p id="saveMessage" class="save-status" role="status"></p>
         <div id="saveLinked" class="hidden">
           <p>Save this private code somewhere you can find it again. Use it on a new device to open the same sticker book.</p>
           <div class="save-actions">
@@ -281,7 +289,6 @@
           <button class="name-btn" id="restoreBtn">Restore a backup</button>
           <input type="file" id="backupFile" class="hidden" accept=".json,application/json">
         </div>
-        <p id="saveMessage" class="save-status" role="status"></p>
       </details>
     </div>
   </section>
@@ -353,7 +360,7 @@
 </div>
 
 <script src="grade-three.js"></script>
-<script src="progress.js?v=private-link-1"></script>
+<script src="progress.js?v=device-status-1"></script>
 <script>
 (function () {
   "use strict";
@@ -1037,36 +1044,51 @@
       local: "Progress is saved on this device.",
       pending: "Saving across devices…",
       saved: "Progress is saved across devices.",
-      offline: "Cloud sync is waiting. Keep playing and we’ll try again when you’re online.",
-      "keep-code": "Copy your code now to reconnect to the cloud save later."
+      offline: "Cloud sync is waiting. Keep playing and we’ll try again when you’re online."
     };
-    $("saveStatus").textContent = !info.localOK && info.state !== "saved" ?
-      "This browser couldn’t store progress. Use a cloud save or download a backup." : messages[info.state];
+    var linkedMessages = {
+      pending: "✓ Device linked. Syncing your sticker book…",
+      saved: "✓ Device linked. Sticker book synced.",
+      offline: "✓ Device linked. Waiting to sync."
+    };
+    var sessionOnly = info.recovery && !info.recoveryStored;
+    $("deviceStatus").textContent = sessionOnly ? "Sticker book opened for this visit. Keep your private link to reopen it." :
+      info.recovery ? linkedMessages[info.state] : "";
+    $("saveStatus").textContent = sessionOnly ?
+      "Keep your private game link or recovery code to open the sticker book again." :
+      !info.localOK && info.state !== "saved" ?
+        "This browser couldn’t store progress. Use a cloud save or download a backup." : messages[info.state];
     $("saveSetup").classList.toggle("hidden", Boolean(info.recovery));
     $("saveLinked").classList.toggle("hidden", !info.recovery);
     if (info.recovery) $("recoveryCode").value = info.recovery;
   }
 
   async function connectSave(code) {
+    var action = code ? $("connectBtn") : $("newSaveBtn");
+    var label = action.textContent;
+    action.textContent = code ? "Linking…" : "Creating…";
     $("newSaveBtn").disabled = true;
     $("connectBtn").disabled = true;
-    $("saveMessage").textContent = "Connecting…";
+    $("saveMessage").textContent = code ? "Checking your code and opening your sticker book…" : "Creating your cloud save…";
     try {
       var invite = code ? saveInvite : "";
       await progress.connect(code, invite);
       if (code) selectRecentMode();
       $("recoveryInput").value = "";
-      $("saveMessage").textContent = "Connected. Keep the recovery code somewhere safe.";
+      $("saveMessage").textContent = "";
       if (invite) {
         history.replaceState(history.state, "", location.pathname + location.search);
         saveInvite = "";
+      }
+      if (code) {
         $("saveTools").open = false;
         $("bookHeading").focus();
-      }
+      } else $("recoveryCode").focus();
     } catch (error) {
       $("saveMessage").textContent = error.name === "TypeError" || error.name === "TimeoutError" ?
         "We couldn’t reach the cloud save. Please try again." : error.message;
     } finally {
+      action.textContent = label;
       $("newSaveBtn").disabled = false;
       $("connectBtn").disabled = false;
     }
@@ -1171,10 +1193,10 @@
   renderMute();
   renderHome();
   if (saveInvite) {
-    $("saveTools").open = true;
     if ($("saveSetup").classList.contains("hidden")) {
       $("saveMessage").textContent = "This device is already linked to a cloud save.";
     } else {
+      $("saveTools").open = true;
       $("newSaveBtn").classList.add("hidden");
       $("useSaveBtn").classList.add("hidden");
       $("recoveryInput").inputMode = "numeric";
