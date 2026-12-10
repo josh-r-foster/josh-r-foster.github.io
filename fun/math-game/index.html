@@ -261,32 +261,26 @@
       <p class="sub" style="font-size:15px;margin:-4px 0 12px">Finish any five-question round to earn a sticker!</p>
       <div class="stickers" id="stickerGrid"></div>
       <details class="save-tools" id="saveTools">
-        <summary>Save progress across devices</summary>
-        <p id="saveStatus" class="save-status" role="status"></p>
-        <div id="saveSetup">
-          <p>Ask a grown-up to set up a private save. Keep the recovery code somewhere safe and use it on your other devices.</p>
-          <div class="save-actions">
-            <button class="read-btn" id="newSaveBtn">Create a cloud save</button>
-            <button class="read-btn" id="useSaveBtn" aria-controls="saveConnect" aria-expanded="false">I have a code</button>
-          </div>
-          <form class="save-actions hidden" id="saveConnect">
-            <input id="recoveryInput" type="password" autocomplete="off" spellcheck="false"
-                   aria-label="Recovery code" aria-describedby="saveMessage" placeholder="Paste recovery code">
-            <button class="read-btn" type="submit" id="connectBtn">Link this device</button>
-          </form>
-        </div>
+        <summary id="saveSummary">Enter a student code</summary>
+        <form class="save-actions" id="saveConnect">
+          <input id="studentCode" type="text" autocomplete="off" spellcheck="false" inputmode="numeric"
+                 maxlength="4" aria-label="Four-digit student code" aria-describedby="saveMessage"
+                 placeholder="Four-digit student code">
+          <button class="read-btn" type="submit" id="connectBtn">Open saved progress</button>
+        </form>
         <p id="saveMessage" class="save-status" role="status"></p>
-        <div id="saveLinked" class="hidden">
-          <p>Save this private code somewhere you can find it again. Use it on a new device to open the same sticker book.</p>
+        <p id="saveStatus" class="save-status"></p>
+        <div id="publishBackup" class="hidden">
+          <p>To update the shared copy, copy the backup, then paste it into the file on GitHub and click Commit changes.</p>
           <div class="save-actions">
-            <input id="recoveryCode" type="text" readonly autocomplete="off" spellcheck="false" aria-label="Your private recovery code">
-            <button class="read-btn" id="copyCodeBtn">Copy code</button>
-            <button class="read-btn" id="syncBtn">Sync now</button>
+            <button class="read-btn" id="copyBackupBtn">Copy backup</button>
+            <a class="name-btn" id="editBackup" target="_blank" rel="noopener">Edit backup on GitHub</a>
           </div>
         </div>
         <div class="save-actions">
           <button class="name-btn" id="backupBtn">Download a backup</button>
           <button class="name-btn" id="restoreBtn">Restore a backup</button>
+          <button class="name-btn hidden" id="localPlayBtn">Play without a code</button>
           <input type="file" id="backupFile" class="hidden" accept=".json,application/json">
         </div>
       </details>
@@ -360,7 +354,7 @@
 </div>
 
 <script src="grade-three.js"></script>
-<script src="progress.js?v=device-status-1"></script>
+<script src="progress.js?v=github-backup-1"></script>
 <script>
 (function () {
   "use strict";
@@ -1036,61 +1030,24 @@
     }
   }
 
-  /* ---------------- Backups and device links ---------------- */
-  var saveInvite = location.hash.match(/^#save=([A-Za-z0-9_-]{138})$/)?.[1] || "";
-
+  /* ---------------- Student saves and backups ---------------- */
   function renderSaveStatus(info) {
+    var linked = Boolean(info.code);
     var messages = {
-      local: "Progress is saved on this device.",
-      pending: "Saving across devices…",
-      saved: "Progress is saved across devices.",
-      offline: "Cloud sync is waiting. Keep playing and we’ll try again when you’re online."
+      local: "Progress saves in this browser.",
+      loaded: "New progress saves here. Publish an updated backup to carry it to another device.",
+      cached: "This browser has a saved copy. GitHub’s backup hasn’t loaded yet."
     };
-    var linkedMessages = {
-      pending: "✓ Device linked. Syncing your sticker book…",
-      saved: "✓ Device linked. Sticker book synced.",
-      offline: "✓ Device linked. Waiting to sync."
-    };
-    var sessionOnly = info.recovery && !info.recoveryStored;
-    $("deviceStatus").textContent = sessionOnly ? "Sticker book opened for this visit. Keep your private link to reopen it." :
-      info.recovery ? linkedMessages[info.state] : "";
-    $("saveStatus").textContent = sessionOnly ?
-      "Keep your private game link or recovery code to open the sticker book again." :
-      !info.localOK && info.state !== "saved" ?
-        "This browser couldn’t store progress. Use a cloud save or download a backup." : messages[info.state];
-    $("saveSetup").classList.toggle("hidden", Boolean(info.recovery));
-    $("saveLinked").classList.toggle("hidden", !info.recovery);
-    if (info.recovery) $("recoveryCode").value = info.recovery;
-  }
-
-  async function connectSave(code) {
-    var action = code ? $("connectBtn") : $("newSaveBtn");
-    var label = action.textContent;
-    action.textContent = code ? "Linking…" : "Creating…";
-    $("newSaveBtn").disabled = true;
-    $("connectBtn").disabled = true;
-    $("saveMessage").textContent = code ? "Checking your code and opening your sticker book…" : "Creating your cloud save…";
-    try {
-      var invite = code ? saveInvite : "";
-      await progress.connect(code, invite);
-      if (code) selectRecentMode();
-      $("recoveryInput").value = "";
-      $("saveMessage").textContent = "";
-      if (invite) {
-        history.replaceState(history.state, "", location.pathname + location.search);
-        saveInvite = "";
-      }
-      if (code) {
-        $("saveTools").open = false;
-        $("bookHeading").focus();
-      } else $("recoveryCode").focus();
-    } catch (error) {
-      $("saveMessage").textContent = error.name === "TypeError" || error.name === "TimeoutError" ?
-        "We couldn’t reach the cloud save. Please try again." : error.message;
-    } finally {
-      action.textContent = label;
-      $("newSaveBtn").disabled = false;
-      $("connectBtn").disabled = false;
+    $("deviceStatus").textContent = linked ? "✓ Student " + info.code + " · " +
+      (info.state === "loaded" ? "GitHub backup loaded" : "Saved progress open") : "";
+    $("saveStatus").textContent = !info.localOK || (linked && !info.codeStored) ?
+      "This browser couldn’t keep the save. Download a backup before closing the game." : messages[info.state];
+    $("saveSummary").textContent = linked ? "Student code and backups" : "Enter a student code";
+    $("publishBackup").classList.toggle("hidden", !linked);
+    $("localPlayBtn").classList.toggle("hidden", !linked);
+    if (linked) {
+      $("editBackup").href = "https://github.com/josh-r-foster/josh-r-foster.github.io/edit/master/fun/math-game/saves/" +
+        info.code + ".json";
     }
   }
 
@@ -1102,35 +1059,52 @@
     renderHome();
   }
 
-  $("newSaveBtn").addEventListener("click", function () { connectSave(); });
-  function showCodeForm() {
-    $("saveConnect").classList.remove("hidden");
-    $("useSaveBtn").setAttribute("aria-expanded", "true");
-    $("recoveryInput").focus();
-  }
-
-  $("useSaveBtn").addEventListener("click", showCodeForm);
-  $("saveConnect").addEventListener("submit", function (event) {
+  $("saveConnect").addEventListener("submit", async function (event) {
     event.preventDefault();
-    var code = $("recoveryInput").value.trim();
-    if (code) connectSave(code);
-    else $("saveMessage").textContent = "Enter your save code first.";
-  });
-  $("copyCodeBtn").addEventListener("click", async function () {
+    var button = $("connectBtn");
+    if (button.disabled) return;
+    button.disabled = true;
+    $("startBtn").disabled = true;
+    button.textContent = "Opening…";
+    $("saveMessage").textContent = "Loading the backup from GitHub…";
     try {
-      await navigator.clipboard.writeText($("recoveryCode").value);
-      $("saveMessage").textContent = "Recovery code copied.";
-    } catch {
-      $("recoveryCode").select();
-      $("saveMessage").textContent = "Select and copy the recovery code.";
+      await progress.openCode($("studentCode").value);
+      selectRecentMode();
+      $("studentCode").value = "";
+      $("saveMessage").textContent = "";
+      $("saveTools").open = false;
+      $("bookHeading").focus();
+    } catch (error) {
+      $("saveMessage").textContent = error instanceof TypeError ?
+        "We couldn’t reach GitHub. Try again when you’re online." : error.message;
+      $("studentCode").focus();
+    } finally {
+      button.textContent = "Open saved progress";
+      button.disabled = false;
+      $("startBtn").disabled = false;
     }
   });
-  $("syncBtn").addEventListener("click", function () { progress.sync(); });
+
+  $("localPlayBtn").addEventListener("click", function () {
+    progress.playLocally();
+    selectRecentMode();
+    $("saveMessage").textContent = "You’re playing with this browser’s own sticker book.";
+  });
+
+  $("copyBackupBtn").addEventListener("click", async function () {
+    try {
+      await navigator.clipboard.writeText(progress.backup());
+      $("saveMessage").textContent = "Backup copied. Open GitHub and paste it into the save file.";
+    } catch {
+      $("saveMessage").textContent = "Couldn’t copy the backup. Download the file to save a copy.";
+    }
+  });
+
   $("backupBtn").addEventListener("click", function () {
     var link = el("a");
     var url = URL.createObjectURL(new Blob([progress.backup()], { type: "application/json" }));
     link.href = url;
-    link.download = "story-math-backup.json";
+    link.download = progress.backupFilename();
     document.body.append(link);
     link.click();
     link.remove();
@@ -1192,20 +1166,9 @@
   if (!("speechSynthesis" in window)) $("readBtn").classList.add("hidden");
   renderMute();
   renderHome();
-  if (saveInvite) {
-    if ($("saveSetup").classList.contains("hidden")) {
-      $("saveMessage").textContent = "This device is already linked to a cloud save.";
-    } else {
-      $("saveTools").open = true;
-      $("newSaveBtn").classList.add("hidden");
-      $("useSaveBtn").classList.add("hidden");
-      $("recoveryInput").inputMode = "numeric";
-      $("recoveryInput").maxLength = 4;
-      $("recoveryInput").placeholder = "Four-digit code";
-      $("recoveryInput").setAttribute("aria-label", "Four-digit code");
-      $("saveMessage").textContent = "Enter the four-digit code to open the saved sticker book.";
-      showCodeForm();
-    }
+  if (new URLSearchParams(location.search).get("open") === "sticker-book") {
+    $("saveTools").open = true;
+    $("studentCode").focus();
   }
 })();
 </script>
