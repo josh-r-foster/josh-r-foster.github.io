@@ -1,0 +1,21 @@
+{% comment %} One paper from _data/papers.yml. Pass it as include.paper. {% endcomment %}
+{% assign p = include.paper %}
+{% assign primary = p.page | default: p.url | default: p.pdf %}
+<li class="paper">
+  <span class="paper__year">{{ p.year }}</span>
+  <div>
+    {% if primary %}<a class="paper__title" href="{% if primary contains '://' %}{{ primary }}{% else %}{{ primary | prepend: site.baseurl }}{% endif %}">{{ p.title }}</a>{% else %}<span class="paper__title">{{ p.title }}</span>{% endif %}{% if p.status != "published" %}<span class="tag">{{ p.status }}</span>{% endif %}
+    <p class="paper__meta">
+      {%- if p.venue -%}<i>{{ p.venue }}</i>{% if p.details %}, {{ p.details }}{% endif %}{%- elsif p.details -%}{{ p.details }}{%- endif -%}
+      {%- if p.coauthors.size > 0 -%}
+        {%- if p.venue or p.details %} · {% endif -%}
+        with {% for c in p.coauthors %}{% if forloop.last and forloop.length > 1 %} and {% elsif forloop.index > 1 %}, {% endif %}{{ c }}{% endfor %}
+      {%- endif -%}
+    </p>
+  </div>
+  <span class="paper__links">
+    {% if p.url %}<a href="{{ p.url }}">Paper</a>{% endif %}
+    {% if p.pdf %}<a href="{{ p.pdf | prepend: site.baseurl }}">PDF</a>{% endif %}
+    {% if p.talk %}<a href="{{ p.talk | prepend: site.baseurl }}">Talk</a>{% endif %}
+  </span>
+</li>

@@ -1,31 +1,59 @@
 ---
 layout: default
-tags: home
+figure: true
 ---
-{% assign posts_count = paginator.posts | size %}
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1 class="display">Joshua Foster</h1>
+      <p class="hero__role">Assistant Professor of Economics · Ivey Business School, Western University</p>
+      <p class="lead">I ask questions within the intersection of experimental economics, behavioural economics, and mechanism design.</p>
+      <p class="lead">I'm currently obsessed with <s>pro-social preferences</s> <s>all-pay contests</s> <s>crowdfunding mechanisms</s> auctions and natural language models.</p>
+      <div class="hero__links">
+        <a href="{{ "/cv/" | prepend: site.baseurl }}">CV</a>
+        <a href="https://scholar.google.com/citations?hl=en&amp;user={{ site.google_scholar_id }}">Google Scholar</a>
+        <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+      </div>
+    </div>
+    <figure class="hero__figure">
+      <p class="label">Figure · <a href="{{ "/research/ai-preferences/" | prepend: site.baseurl }}">Do LLMs have utility functions?</a></p>
+      <div data-jf-figure="full" data-src="{{ "/research/ai-preferences/data/indifference_grid.json" | prepend: site.baseurl }}"></div>
+      <figcaption class="caption">Llama 3.1 8B's preference for each portfolio over a base (<b>μ 10, σ 30</b>). The black line is its estimated indifference curve. Hover, or focus the chart and use the arrow keys.</figcaption>
+    </figure>
+  </div>
+</section>
 
-<div class="home">
-  {% if posts_count > 0 %}
-  <p style="text-align: left; font-size: 150%;"><b>Joshua Foster<br>Assistant Professor of Economics<br>Ivey Business School</b></p>
-  <p style="text-align: left;">I ask questions within the intersection of experimental economics, behavioural economics, and mechanism design. I'm currently obsessed with <s>pro-social preferences</s> <s>all-pay contests</s> <s>crowdfunding mechanisms</s> auctions and natural language models.</p>
-    <div class="posts">
-      {% for post in paginator.posts %}
-        <div class="post py3">
-          <p class="post-meta">{{ post.date | date: site.date_format }}</p>
-          <a href="{{ post.url | prepend: site.baseurl }}" class="post-link"><h3 class="h1 post-title">{{ post.title }}</h3></a>
-          <p class="post-summary">
-            {% if post.summary %}
-              {{ post.summary }}
-            {% else %}
-              {{ post.excerpt }}
-            {% endif %}
-          </p>
-        </div>
+<div class="wrap">
+  <section class="section" aria-labelledby="now-title">
+    <div class="section__head"><h2 class="label" id="now-title">Current work</h2><a class="small" href="{{ "/research/ai-preferences/presentation.html" | prepend: site.baseurl }}">CEA 2026 slides →</a></div>
+    <div class="feature">
+      <p class="small">Working paper · presented at CEA 2026</p>
+      <h3 class="h2"><a href="{{ "/research/ai-preferences/" | prepend: site.baseurl }}" style="color:inherit;text-decoration:none">Do LLMs Have Utility Functions?</a></h3>
+      <p>We develop a structural methodology to quantify the innate economic preferences of language models and formally test their adherence to the rational choice axioms of completeness, monotonicity, and transitivity.</p>
+      <p class="small">Each model is presented with menus of portfolios that vary in expected return and risk. Its latent valuations identify its risk tolerance directly.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="research-title">
+    <div class="section__head"><h2 class="label" id="research-title">Selected research</h2><a class="small" href="{{ "/research/" | prepend: site.baseurl }}">All papers →</a></div>
+    <ol class="papers">
+      {% for paper in site.data.papers %}{% if paper.featured and paper.page != "/research/ai-preferences/" %}
+        {% include paper-row.html paper=paper %}
+      {% endif %}{% endfor %}
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="teaching-title">
+    <div class="section__head"><h2 class="label" id="teaching-title">Teaching at Ivey</h2><a class="small" href="{{ "/teaching/" | prepend: site.baseurl }}">All courses →</a></div>
+    <div class="courses">
+      {% for course in site.portfolio %}
+        {% assign parts = course.title | split: ": " %}
+        <a class="course-card" href="{{ course.url | prepend: site.baseurl }}">
+          <span class="data">{{ parts[0] | upcase }}</span>
+          <h3 class="h3">{{ parts[1] }}</h3>
+          {% if course.blurb %}<p class="small">{{ course.blurb }}</p>{% endif %}
+        </a>
       {% endfor %}
     </div>
-
-    {% include pagination.html %}
-  {% else %}
-    <h1 class='center'>{{ site.text.index.coming_soon }}</h3>
-  {% endif %}
+  </section>
 </div>

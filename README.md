@@ -1,8 +1,8 @@
 # josh-r-foster.github.io
 
 Personal website for Joshua Foster. Built with [Jekyll](https://jekyllrb.com)
-on the [Junior](https://github.com/thundergolfer/junior) theme and hosted via
-GitHub Pages. Reveal.js slide decks for courses and talks live alongside the
+and hosted via GitHub Pages. The design ("Lab notebook") uses the Ivey palette,
+Public Sans and JetBrains Mono; all site styles live in `css/site.css`. Reveal.js slide decks for courses and talks live alongside the
 Jekyll site as static HTML.
 
 ## Local development
@@ -30,7 +30,13 @@ bundle exec jekyll serve --drafts
 
 ## Authoring
 
-- **Posts** — `_posts/YYYY-MM-DD-title.md` (or `rake post['title']`)
+- **Papers** — add an entry to `_data/papers.yml` (it drives the home page's
+  "Selected research" via `featured: true`, and the Research page). A paper can
+  also have its own page as a post: `_posts/YYYY-MM-DD-title.md` (or
+  `rake post['title']`); set the entry's `page:` to the post's URL.
+- **Interactive figure** — `js/indifference-figure.js`, loaded on pages whose
+  front matter sets `figure: true`; it reads
+  `research/ai-preferences/data/indifference_grid.json`.
 - **Drafts** — `_drafts/title.md` (or `rake draft['title']`)
 - **Portfolio entries** — `_portfolio/*.md`
 - **Slide decks** — copy an existing deck under `courses/<course>/lectures/`
@@ -44,11 +50,11 @@ _config.yml         Jekyll site config
 _drafts/            Unpublished posts
 _portfolio/         Portfolio collection
 _posts/             Published blog posts
-_includes/          Shared HTML partials
-_layouts/           Jekyll layouts
-_sass/              Site SCSS partials
-css/                Site CSS (junior.scss compiled by Jekyll)
-fonts/              Site fonts
+_data/papers.yml    Papers listed on the home and Research pages
+_includes/          Shared HTML partials (head, header, footer, paper row)
+_layouts/           Jekyll layouts (default, post = paper, course, page, about, cv)
+css/site.css        All site styles
+js/                 Site scripts (the interactive indifference figure)
 images/             Site and slide-deck images
 courses/            Course landing pages and slide decks
   bus-259/lectures/

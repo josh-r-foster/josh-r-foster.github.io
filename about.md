@@ -3,7 +3,6 @@ layout: about
 title: About Me
 permalink: /about/
 tags: about
-flicker: true
 headshot: /images/headshot-2.png
 ---
 
@@ -17,8 +16,3 @@ I am also a Co-founder of [Thrive Mind Consulting, LLC](https://www.thrivemindco
 
 On sunny weekends, I prefer to be running, golfing, cooking up something amazing, or on the swing with my daughter. 
 
-<style>
-.post-header, #talks, #workshops {
-  text-align: center; /* Want the About Page header to be in the middle */
-}
-</style>

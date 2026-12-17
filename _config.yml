@@ -124,11 +124,9 @@ markdown:     kramdown
 redcarpet:
   extensions: ['smart', 'tables', 'with_toc_data', 'footnotes']
 permalink:    pretty
-paginate:     4
 sass:
   compressed: true
 plugins:
-  - jekyll-paginate
   - jekyll-sitemap
 # https://github.com/jekyll/jekyll/issues/2938
 exclude: [vendor]
