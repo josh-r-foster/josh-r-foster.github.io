@@ -24,7 +24,7 @@
   talk: "/research/ai-manager/20-minutes.html"
   coauthors: ["Shannon Rawski"]
 
-- title: "Auctions for Risk-averse Non-profits"
+- title: "Auctions for Risk Averse Charities"
   year: 2025
   status: "published"
   venue: "Journal of Public Economics"
@@ -32,13 +32,13 @@
   url: "https://www.sciencedirect.com/science/article/pii/S0047272725001501"
   page: "/research/publication/2022/05/31/auctions-for-risk-averse-charities/"
   talk: "/research/risk-averse-charities/20-minute.html"
-  coauthors: ["Jeffrey Carpenter", "Peter Hans Matthews"]
+  coauthors: ["Jeff Carpenter", "Peter Hans Matthews"]
 
 - title: "The Devil is in the Details: Sexual Harassment e-Training Design Choices and Perceived Messenger Integrity"
-  year: 2024
+  year: 2023
   status: "published"
   venue: "Journal of Business Ethics"
-  details: "195, 2024"
+  details: "2023"
   pdf: "/research/devil-details/devil-details.pdf"
   page: "/research/publication/2023/06/28/devil-in-the-details/"
   talk: "/research/devil-details/20-minute.html"
