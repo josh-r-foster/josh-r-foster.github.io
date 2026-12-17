@@ -2,7 +2,6 @@ import { calendarEvent } from './calendar.js';
 
 const app = document.querySelector('#app');
 const params = new URLSearchParams(location.search);
-const siteLink = document.querySelector('.site-link');
 const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const marks = { yes: 'Yes', maybe: 'Maybe', no: 'No' };
 const organizerId = params.get('manage');
@@ -25,7 +24,8 @@ const timeRange = (slot, duration, zone) => `${timeText(slot, zone)} – ${timeT
 const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 const button = (label, token = 'primary', settings = '') => `<button class="button ${token}" type="button" ${settings}>${label}</button>`;
 const home = '<a class="back" href="./"><span aria-hidden="true">←</span> All polls</a>';
-const hero = '<section class="hero"><h1>Find a time that works.</h1><p>Suggest a few times and let your group mark their availability.</p></section>';
+const hero = '<section class="hero"><h1>Josh wants to meet with you.</h1><p>And he found the free polling apps annoying so he vibe coded this.</p></section>';
+const organizerSignOut = () => auth?.currentUser ? button('Sign out', 'text-button', 'data-sign-out') : '';
 
 function linkFor(id, token) {
   const url = new URL('./', location.href);
@@ -42,10 +42,20 @@ function status(element, text = '', kind = '') {
 function render(markup) {
   app.innerHTML = markup;
   app.setAttribute('aria-busy', 'false');
+  app.querySelector('[data-sign-out]')?.addEventListener('click', async (event) => {
+    const control = event.currentTarget;
+    control.disabled = true;
+    try {
+      await googleAuth.signOut(auth);
+    } catch {
+      document.querySelector('#announcement').textContent = 'Could not sign out. Please try again.';
+      control.disabled = false;
+    }
+  });
 }
 
 function showError(message) {
-  render(`<div class="narrow">${home}<section class="page-heading"><h1>Poll unavailable</h1><p class="description">${escapeHtml(message)}</p></section></div>`);
+  render(`<div class="narrow">${home}<section class="page-heading"><h1>Poll unavailable</h1><p class="description">${escapeHtml(message)}</p>${organizerSignOut()}</section></div>`);
 }
 
 async function api(path, { method = 'GET', body, organizer = false, token } = {}) {
@@ -142,8 +152,6 @@ async function startOrganizer() {
   if (config.local) {
     if (!isLoopback) throw new Error('Local preview is only available on this computer.');
     localPreview = true;
-    document.querySelector('#footer-note').textContent = 'Local preview';
-    siteLink.hidden = true;
     await showOrganizer();
     return;
   }
@@ -156,16 +164,7 @@ async function startOrganizer() {
   auth = authModule.getAuth(firebase.initializeApp(config.firebase));
   googleAuth = authModule;
   googleAuth.onAuthStateChanged(auth, async (user) => {
-    document.querySelector('#sign-out')?.remove();
     if (!user) return showSignIn();
-    const signOut = document.createElement('button');
-    signOut.id = 'sign-out';
-    signOut.className = 'button text-button';
-    signOut.textContent = 'Sign out';
-    signOut.addEventListener('click', () => googleAuth.signOut(auth).catch(() => {
-      document.querySelector('#announcement').textContent = 'Could not sign out. Please try again.';
-    }));
-    document.querySelector('#header-actions').prepend(signOut);
     try {
       await showOrganizer();
     } catch (error) {
@@ -211,7 +210,7 @@ function showDashboard(polls) {
           <p class="status" role="status"></p></div>
       </form>
     </section>
-    <aside class="card"><h2>My polls</h2>
+    <aside class="card"><div class="section-head"><h2>My polls</h2>${organizerSignOut()}</div>
       ${polls.length ? `<ul class="poll-list">${polls.map((poll) => `<li>
         <a href="?manage=${encodeURIComponent(poll.id)}"><span><strong>${escapeHtml(poll.title)}</strong>
         <small>${poll.closedAt ? 'Confirmed' : 'Open'} · ${plural(poll.responseCount, 'response')}</small></span><span aria-hidden="true">→</span></a></li>`).join('')}</ul>` :
@@ -401,7 +400,6 @@ function showResults(poll) {
 }
 
 async function showGuest() {
-  if (isLoopback) siteLink.hidden = true;
   const path = `/polls/${encodeURIComponent(guestId)}`;
   const poll = await api(path);
   if (poll.closedAt) {

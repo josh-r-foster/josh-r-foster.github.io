@@ -28,19 +28,8 @@ button:disabled { cursor: wait; opacity: .65; }
 :focus-visible { outline: 3px solid #387b65; outline-offset: 4px; }
 .frame { width: min(1080px, calc(100% - 64px)); margin-inline: auto; }
 
-.site-header { border-bottom: 1px solid var(--line); }
-.header-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.brand, .site-link { text-decoration: none; color: var(--ink); }
-.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.03em; white-space: nowrap; }
-.brand-mark { width: 32px; height: 32px; border-radius: 9px; background: var(--dark-green); display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 8px; }
-.brand-mark span { border: 1px solid #b4dbbb; border-radius: 2px; }
-.brand-mark span:nth-child(2), .brand-mark span:nth-child(3) { background: #b4dbbb; }
-.site-link, .header-actions { font-size: .87rem; }
-.header-actions { display: flex; align-items: center; gap: 18px; }
-.site-link span { padding-left: 2px; color: var(--green); }
-#app { min-height: 510px; padding-block: 36px 52px; }
+#app { padding-block: 36px 52px; }
 .loading { color: var(--muted); padding-block: 30px; }
-.site-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-block: 20px 30px; gap: 10px; color: var(--muted); font-size: .81rem; }
 
 .hero { position: relative; overflow: hidden; isolation: isolate; display: grid; align-content: center; min-height: 217px; border-radius: var(--radius); padding: 34px 40px; margin-bottom: 27px; color: #f0f5e9; background: #183f32; }
 .hero::after { content: ""; position: absolute; z-index: -1; inset: -38% -3% -46% 48%; opacity: .78; background:
@@ -152,7 +141,6 @@ dialog p { font-size: .92rem; color: var(--muted); margin-bottom: 15px; line-hei
 @media (max-width: 760px) {
   .frame { width: calc(100% - 36px); }
   #app { padding-block: 23px 36px; }
-  .header-inner { min-height: 60px; }
   .columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .hero { min-height: 183px; padding: 24px; margin-bottom: 17px; }
   .hero::after { inset-inline-start: 30%; opacity: .51; }
@@ -161,8 +149,6 @@ dialog p { font-size: .92rem; color: var(--muted); margin-bottom: 15px; line-hei
 
 @media (max-width: 460px) {
   .frame { width: calc(100% - 28px); }
-  .header-actions { gap: 8px; }
-  .header-actions:has(button) .site-link { display: none; }
   .vote-row { grid-template-columns: minmax(0, 1fr); }
   .slot-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 44px; gap: 5px; }
   .slot-row input { padding-inline: 6px; }
