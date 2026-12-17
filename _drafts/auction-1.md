@@ -1,5 +1,5 @@
 ---
-layout:     article
+layout:     post
 title:      'Risk Preferences Over Auction Revenue'
 date:       2021-07-14 10:00:00
 summary:    '[working paper] Putting social preferences to work: can revealed preferences predict real effort provision?'

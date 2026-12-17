@@ -1,0 +1,20 @@
+---
+layout: default
+nav: teaching
+---
+{% assign parts = page.title | split: ": " %}
+<header class="page-head">
+  <div class="wrap">
+    <p class="label">{{ parts[0] | upcase }} · Ivey Business School</p>
+    <h1 class="h1">{{ parts[1] | default: page.title }}</h1>
+    {% if page.blurb %}<p class="lead">{{ page.blurb }}</p>{% endif %}
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="page-body page-body--single">
+    <article class="prose course-body">
+      {{ content }}
+    </article>
+  </div>
+</div>

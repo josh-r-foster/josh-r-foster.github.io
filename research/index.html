@@ -1,0 +1,29 @@
+---
+layout: default
+title: Research
+nav: research
+permalink: /research/
+---
+<header class="page-head">
+  <div class="wrap">
+    <p class="label">Research</p>
+    <h1 class="h1">Papers and talks</h1>
+    <p class="lead">Experimental, behavioural and industrial-organization economics, with a focus on auction and mechanism design, and, lately, on the economic preferences of language models.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="section" aria-labelledby="wp-title">
+    <div class="section__head"><h2 class="label" id="wp-title">Working papers</h2></div>
+    <ol class="papers">
+      {% for paper in site.data.papers %}{% if paper.status != "published" %}{% include paper-row.html paper=paper %}{% endif %}{% endfor %}
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="pub-title">
+    <div class="section__head"><h2 class="label" id="pub-title">Publications</h2><a class="small" href="https://scholar.google.com/citations?hl=en&amp;user={{ site.google_scholar_id }}">Google Scholar →</a></div>
+    <ol class="papers">
+      {% for paper in site.data.papers %}{% if paper.status == "published" %}{% include paper-row.html paper=paper %}{% endif %}{% endfor %}
+    </ol>
+  </section>
+</div>

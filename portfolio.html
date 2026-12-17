@@ -1,52 +1,29 @@
 ---
-layout: default_design
+layout: default
 title: Teaching
-tags: portfolio
+nav: teaching
 permalink: /teaching/
-js:
-- js/util_buttons.js
 ---
-
-<ul class="projects clearfix">
-{% for post in site.portfolio %}
-  <li>
-    <div class="project"
-         style='background-image: url(/images/teaching/{{ post.uid }}-thumb.png)'>
-      <a class="cover" href="{{ post.url }}">
-        <div class="project-details">
-          <span>
-            {{ post.title }}
-          </span>
-        </div>
-      </a>
-      <!-- {% if post.opensource %}
-        {% if post.blackbg %}
-          <span class="github-icon light"></span>
-        {% else %}
-          <span class="github-icon"></span>
-        {% endif %}
-      {% endif %} -->
-      <!-- {% if post.progress %}
-        <span class="progress">
-          <span class="under-construction"></span>
-          <span class="progress-bar" style="width: {{ post.progress }}%"></span>
-        </span>
-      {% endif %} -->
-      <!-- <img class="thumb" src="/images/portfolio/thumbs/{{ post.uid }}.jpg" /> -->
-      <div class="aspect-two-one"></div>
-    </div>
-  </li>
-{% endfor %}
-</ul>
-
-<div class="circle-button">
-      <div class="top-circle" data-sr-id="80" style="; visibility: visible;  -webkit-transform: scale(1); opacity: 1;transform: scale(1); opacity: 1;-webkit-transition: -webkit-transform 0.5s cubic-bezier(0.6, 0.2, 0.1, 1) 0s, opacity 0.5s cubic-bezier(0.6, 0.2, 0.1, 1) 0s; transition: transform 0.5s cubic-bezier(0.6, 0.2, 0.1, 1) 0s, opacity 0.5s cubic-bezier(0.6, 0.2, 0.1, 1) 0s; ">
-        <img src="{{ site.url }}/images/logos/top.png">
+<header class="page-head">
+  <div class="wrap">
+    <p class="label">Teaching</p>
+    <h1 class="h1">Courses at Ivey</h1>
+    <p class="lead">Over the last decade I have taught over 1500 students in microeconomics. Each course page lists its sessions, with slides that open in the browser.</p>
   </div>
-</div>
+</header>
 
-{% for js in page.js %}
-  <script type="text/javascript">
-  {% include {{ js }} %}
-  </script>
-{% endfor %}
+<div class="wrap">
+  <section class="section" aria-labelledby="courses-title">
+    <div class="section__head"><h2 class="label" id="courses-title">Current courses</h2></div>
+    <div class="courses">
+      {% for course in site.portfolio %}
+        {% assign parts = course.title | split: ": " %}
+        <a class="course-card" href="{{ course.url | prepend: site.baseurl }}">
+          <span class="data">{{ parts[0] | upcase }}</span>
+          <h3 class="h3">{{ parts[1] }}</h3>
+          {% if course.blurb %}<p class="small">{{ course.blurb }}</p>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>

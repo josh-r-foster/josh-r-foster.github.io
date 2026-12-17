@@ -1,0 +1,48 @@
+---
+layout: default
+title: Do LLMs Have Utility Functions?
+nav: research
+figure: true
+summary: A structural method for measuring the economic preferences of language models, and for testing whether their choices obey the axioms of rationality.
+---
+<header class="page-head">
+  <div class="wrap">
+    <p class="label">Working paper · CEA 2026</p>
+    <h1 class="h1">Do LLMs Have Utility Functions?</h1>
+    <p class="lead">A structural method for measuring the economic preferences of language models, and for testing whether their choices obey the axioms of rationality.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="{{ "/research/ai-preferences/presentation.html" | prepend: site.baseurl }}">Slides (CEA 2026)</a>
+      <a class="btn" href="{{ "/research/ai-preferences/20-minutes.html" | prepend: site.baseurl }}">20-minute talk</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="page-body">
+    <article>
+      <section aria-labelledby="fig-title">
+        <p class="label" id="fig-title">Figure 1 · interactive</p>
+        <div class="figure-frame">
+          <div data-jf-figure="full" data-src="{{ "/research/ai-preferences/data/indifference_grid.json" | prepend: site.baseurl }}"></div>
+        </div>
+        <p class="caption"><b>Figure 1.</b> Position-corrected preference (Δz) of Llama 3.1 8B for each portfolio over the base portfolio (μ 10, σ 30, ringed). Green cells are preferred to the base and purple cells are not. The black line is the estimated indifference curve. Hover, or focus the chart and use the arrow keys, to read any cell.</p>
+      </section>
+
+      <section class="prose" style="margin-top: var(--space-7)" aria-labelledby="abs-title">
+        <h2 id="abs-title">Abstract</h2>
+        <p>Language models are increasingly being deployed as autonomous decision-makers in domains where their decisions carry meaningful economic consequences. However, reasoning capability does not imply economic rationality over such tradeoffs, since the capacity to process complex information is fundamentally distinct from the possession of coherent subjective preferences.</p>
+        <p>In this paper, we develop a structural methodology to quantify the innate economic preferences of language models and formally test their adherence to the rational choice axioms of completeness, monotonicity, and transitivity. Our approach utilizes a formal equivalence between the architecture of language model choice and the Random Utility Model framework.</p>
+      </section>
+    </article>
+
+    <aside class="aside">
+      <dl>
+        <dt class="label">Status</dt><dd>Working paper</dd>
+        <dt class="label">Presented</dt><dd>Canadian Economics Association, 2026</dd>
+        <dt class="label">Model in Figure 1</dt><dd class="data">Llama-3.1-8B-Instruct</dd>
+        <dt class="label">Topics</dt><dd>Risk preferences · Random utility · AI alignment</dd>
+        <dt class="label">More</dt><dd><a href="{{ "/research/" | prepend: site.baseurl }}">All papers</a></dd>
+      </dl>
+    </aside>
+  </div>
+</div>
