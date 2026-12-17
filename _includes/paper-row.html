@@ -4,7 +4,7 @@
 <li class="paper">
   <span class="paper__year">{{ p.year }}</span>
   <div>
-    {% if primary %}<a class="paper__title" href="{% if primary contains '://' %}{{ primary }}{% else %}{{ primary | prepend: site.baseurl }}{% endif %}">{{ p.title }}</a>{% else %}<span class="paper__title">{{ p.title }}</span>{% endif %}{% if p.status != "published" %}<span class="tag">{{ p.status }}</span>{% endif %}
+    {% if primary %}<a class="paper__title" href="{% if primary contains '://' %}{{ primary }}{% else %}{{ primary | prepend: site.baseurl }}{% endif %}">{{ p.title }}</a>{% else %}<span class="paper__title">{{ p.title }}</span>{% endif %}{% if p.status != "published" and p.status != "working paper" %}<span class="tag">{{ p.status }}</span>{% endif %}
     <p class="paper__meta">
       {%- if p.venue -%}<i>{{ p.venue }}</i>{% if p.details %}, {{ p.details }}{% endif %}{%- elsif p.details -%}{{ p.details }}{%- endif -%}
       {%- if p.coauthors.size > 0 -%}
