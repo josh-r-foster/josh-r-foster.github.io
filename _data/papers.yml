@@ -11,11 +11,23 @@
   talk: "/research/ai-preferences/presentation.html"
   coauthors: []
 
+- title: "Setting Optimal Reserve Prices using Fine-Tuned Language Models"
+  year: 2026
+  status: "under review"
+  url: "https://arxiv.org/abs/2611.18785"
+  coauthors: ["Fredrik Ødegaard"]
+
+- title: "Do Language Models Mix? Experimental Evidence from Asymmetric Matching Pennies"
+  year: 2026
+  status: "under review"
+  url: "https://arxiv.org/abs/2611.33265"
+  coauthors: []
+
 - title: "Decoding Consumer Preferences Using Attention-Based Language Models"
   year: 2025
   status: "under review"
   talk: "/research/learning-preferences/20-minutes.html"
-  coauthors: ["Fredrik Odegaard"]
+  coauthors: ["Fredrik Ødegaard"]
 
 - title: "Aligning AI Decision-Making with Organizational Values: Synthetic Experiments in a Multi-Stakeholder Utility Framework"
   year: 2025

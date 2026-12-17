@@ -182,12 +182,12 @@ __Aligning AI Decision-Making with Organizational Values: Synthetic Experiments 
 `with`
  * Shannon Rawski
 
-__Setting Optimal Reserve Prices using Fine-Tuned Language Models__
+<a href="https://arxiv.org/abs/2611.18785">__Setting Optimal Reserve Prices using Fine-Tuned Language Models__</a>
 
 `with`
  * Fredrik Ødegaard
 
-__Do Language Models Mix? Experimental Evidence from Asymmetric Matching Pennies__
+<a href="https://arxiv.org/abs/2611.33265">__Do Language Models Mix? Experimental Evidence from Asymmetric Matching Pennies__</a>
 
 ## Invited Talks
 
