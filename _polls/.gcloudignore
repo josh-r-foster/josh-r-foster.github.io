@@ -1,0 +1,5 @@
+.gcloudignore
+.gitignore
+.local/
+node_modules/
+*.test.mjs
