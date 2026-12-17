@@ -1,32 +1,42 @@
-# Papers shown on the home page (featured: true) and the Research page.
+# Papers shown on the home page and the Research page, newest first within each status.
+# The home page lists the five most recent entries with status "published".
+# The Research page lists everything that isn't published under "Working papers".
 # Generated from resume.md; keep the two in step when you add a paper.
-# status: published | under review | in progress
+# status: published | under review | working paper
 
 - title: "Do LLMs Have Utility Functions?"
   year: 2026
-  status: "in progress"
-  details: "Presented at the Canadian Economics Association, 2026"
+  status: "working paper"
   page: "/research/ai-preferences/"
   talk: "/research/ai-preferences/presentation.html"
-  featured: true
+  coauthors: []
+
+- title: "Setting Optimal Reserve Prices using Fine-Tuned Language Models"
+  year: 2026
+  status: "under review"
+  url: "https://arxiv.org/abs/2611.18785"
+  coauthors: ["Fredrik Ødegaard"]
+
+- title: "Do Language Models Mix? Experimental Evidence from Asymmetric Matching Pennies"
+  year: 2026
+  status: "under review"
+  url: "https://arxiv.org/abs/2611.33265"
   coauthors: []
 
 - title: "Decoding Consumer Preferences Using Attention-Based Language Models"
   year: 2025
   status: "under review"
   talk: "/research/learning-preferences/20-minutes.html"
-  featured: true
-  coauthors: ["Fredrik Odegaard"]
+  coauthors: ["Fredrik Ødegaard"]
 
 - title: "Aligning AI Decision-Making with Organizational Values: Synthetic Experiments in a Multi-Stakeholder Utility Framework"
   year: 2025
   status: "under review"
   pdf: "/research/ai-manager/SSRN__ai_manager.pdf"
   talk: "/research/ai-manager/20-minutes.html"
-  featured: true
   coauthors: ["Shannon Rawski"]
 
-- title: "Auctions for Risk-averse Non-profits"
+- title: "Auctions for Risk Averse Charities"
   year: 2025
   status: "published"
   venue: "Journal of Public Economics"
@@ -34,18 +44,16 @@
   url: "https://www.sciencedirect.com/science/article/pii/S0047272725001501"
   page: "/research/publication/2022/05/31/auctions-for-risk-averse-charities/"
   talk: "/research/risk-averse-charities/20-minute.html"
-  featured: true
-  coauthors: ["Jeffrey Carpenter", "Peter Hans Matthews"]
+  coauthors: ["Jeff Carpenter", "Peter Hans Matthews"]
 
 - title: "The Devil is in the Details: Sexual Harassment e-Training Design Choices and Perceived Messenger Integrity"
-  year: 2024
+  year: 2023
   status: "published"
   venue: "Journal of Business Ethics"
-  details: "195, 2024"
+  details: "2023"
   pdf: "/research/devil-details/devil-details.pdf"
   page: "/research/publication/2023/06/28/devil-in-the-details/"
   talk: "/research/devil-details/20-minute.html"
-  featured: true
   coauthors: ["Shannon L. Rawski", "Emilija Djurdjevic", "Andy Soderberg"]
 
 - title: "Semi-nonparametric Estimation of Secret Reserve Prices in Auctions"
@@ -55,7 +63,6 @@
   details: "220, 2022, 110843"
   url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3978861"
   page: "/research/publication/2021/12/11/secret-reserve-estimation/"
-  featured: false
   coauthors: []
 
 - title: "Charity Auctions as Assets: All-Pay vs. Winner-Pay Mechanisms in Mean-Variance Space"
@@ -65,7 +72,6 @@
   details: "83, 2022, 101319"
   url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3507096"
   page: "/research/publication/2020/01/10/auctions-as-assets/"
-  featured: true
   coauthors: ["M. Ryan Haley"]
 
 - title: "Sexual Harassment Bystander Training Effectiveness: Experimentally Comparing Computer-Based Practice to Virtual Reality Practice"
@@ -75,7 +81,6 @@
   details: "3(2:Summer), 2022"
   url: "https://stanfordvr.com/pubs/2022/sexual-harassment-bystander-training-effectiveness-experimentally-comparing-2d-video-to-virtual-reality-practice/"
   page: "/research/publication/2022/03/01/vr-experiment-on-sh-training/"
-  featured: false
   coauthors: ["Shannon L. Rawski", "Jeremy Bailenson"]
 
 - title: "How Rating Mechanisms Shape User Search, Quality Inference and Engagement in Online Platforms: Experimental Evidence"
@@ -85,7 +90,6 @@
   details: "142, 2022, 791-807"
   url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3472119"
   page: "/research/publication/2021/12/30/how-rating-mechanisms-shape-search/"
-  featured: false
   coauthors: []
 
 - title: "The Relationship between In-Person Voting and COVID-19: Evidence from the Wisconsin Primary"
@@ -95,7 +99,6 @@
   details: "2021, 1-18"
   url: "https://www.nber.org/papers/w27187"
   page: "/research/publication/2020/08/01/covid-wisconsin-primary/"
-  featured: false
   coauthors: ["Chad Cotti", "Bryan Engelhardt", "Erik Nesson", "Paul Niekamp"]
 
 - title: "A Natural Field Experiment Comparing the Duluth and Cognitive Behavioral Therapy Treatment Options for Intimate Partner Violence Diversion Programs: The Winnebago County Experience"
@@ -105,7 +108,6 @@
   details: "26 (2), 2020, 384–395"
   url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3438244"
   page: "/research/publication/2019/10/10/ipv-experiment/"
-  featured: false
   coauthors: ["Chad Cotti", "M. Ryan Haley", "Shannon L. Rawski"]
 
 - title: "Loss Aversion and Sunk Cost Sensitivity in All-pay Auctions for Charity: Theory and Experiments"
@@ -115,7 +117,6 @@
   details: "84, 2020, 101486"
   url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2924113"
   page: "/research/publication/2019/11/14/loss-sunk-auctions/"
-  featured: false
   coauthors: []
 
 - title: "Thank You for Being a Friend: The Roles of Online Social Networks in Attracting Backers to Crowdfunded Campaigns"
@@ -125,7 +126,6 @@
   details: "49, 2019, 100832"
   url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3435836"
   page: "/research/publication/2019/10/02/friends/"
-  featured: false
   coauthors: []
 
 - title: "Behavioral Demand Effects When Buyers Anticipate Inventory Shortages"
@@ -135,7 +135,6 @@
   details: "276(1), July 2019, pp. 217-234"
   url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2580534"
   page: "/research/publication/2019/01/04/behavioral-demand-effects/"
-  featured: false
   coauthors: ["Cary Deck", "Amy Farmer"]
 
 - title: "Wars of Attrition with Endogenously Determined Budget Constraints"
@@ -145,7 +144,6 @@
   details: "18(2), July 2018"
   url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2490110"
   page: "/research/publication/2019/01/09/endogenous-attrition/"
-  featured: false
   coauthors: []
 
 - title: "Defense Against an Opportunistic Challenger: Theory and Experiments"
@@ -155,7 +153,6 @@
   details: "242 (2), April 2015, pp. 501-513"
   url: "http://www.sciencedirect.com/science/article/pii/S0377221714008133"
   page: "/research/publication/2014/10/14/opportunistic-challengers/"
-  featured: false
   coauthors: ["Cary Deck", "Hongwei Song"]
 
 - title: "Putting Social Preferences to Work: Can Social Preferences Predict Real Effort Provision?"
@@ -165,5 +162,4 @@
   details: "45, December 2014, pp. 128-140"
   url: "http://www.sciencedirect.com/science/article/pii/S0167487014000725"
   page: "/research/publication/2014/09/28/working-social-preferences/"
-  featured: false
   coauthors: []
