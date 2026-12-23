@@ -182,6 +182,7 @@ a.paper__title:hover { color: var(--accent); text-decoration: underline; }
 .jf-quiz__btn { min-height: 44px; padding: 0 var(--space-5); border: 0; border-radius: 2px; background: var(--accent); color: var(--on-hero); font: 600 16px/1 var(--font-sans); cursor: pointer; }
 .jf-quiz__btn:hover { background: var(--accent-strong); }
 .jf-quiz__bar { display: flex; align-items: center; justify-content: space-between; }
+.jf-quiz__bar p { margin: 0; }
 .jf-quiz__link { min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent); font: 400 14px/1 var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .jf-quiz progress { display: block; width: 100%; height: 4px; margin: var(--space-2) 0 var(--space-5); border: 0; appearance: none; background: var(--surface); accent-color: var(--accent); }
 .jf-quiz progress::-webkit-progress-bar { background: var(--surface); }
@@ -210,6 +211,33 @@ a.paper__title:hover { color: var(--accent); text-decoration: underline; }
 .jf-quiz__scroll { overflow-x: auto; }
 .jf-quiz table { border-collapse: collapse; width: 100%; margin-top: var(--space-3); font-size: 14px; line-height: 20px; }
 .jf-quiz th, .jf-quiz td { text-align: left; padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.jf-quiz-section--first { margin-top: 0; }
+
+/* ---------- Matching pennies (js/pennies-game.js) ---------- */
+.jf-pennies > .label:first-child { margin-bottom: var(--space-2); }
+.jf-pennies .jf-pennies__table { table-layout: fixed; margin: var(--space-4) 0; font-size: 15px; background: var(--surface); }
+.jf-pennies__table th, .jf-pennies__table td { padding: var(--space-3); border: 1px solid var(--rule); white-space: normal; }
+.jf-pennies__table b, .jf-pennies__table span { display: block; }
+.jf-pennies__table span { color: var(--ink-soft); }
+.jf-pennies__sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.jf-pennies__sides button { min-height: 72px; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); color: var(--ink); font: 700 22px/1 var(--font-sans); cursor: pointer; touch-action: manipulation; }
+.jf-pennies__sides button:hover { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.jf-pennies__note { margin-top: var(--space-4); }
+.jf-pennies__strip { display: flex; gap: 1px; height: 32px; margin: var(--space-3) 0; background: linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat; }
+.jf-pennies__strip i { flex: 1; height: 14px; }
+.jf-pennies__strip .is-won { background: var(--data-you); }
+.jf-pennies__strip .is-lost { background: var(--ink); align-self: flex-end; }
+.jf-pennies__last { min-height: 54px; margin-bottom: var(--space-3); }
+.jf-pennies__draw { margin: 0 0 var(--space-4); }
+.jf-pennies__draw b { font-size: 20px; }
+.jf-pennies__draw span { display: block; }
+.jf-pennies__chart { background: var(--surface); padding: var(--space-3); }
+.jf-pennies__chart svg { display: block; width: 100%; height: 180px; }
+.jf-pennies__chart span { display: block; color: var(--ink-soft); }
+.jf-pennies__chart path { fill: none; vector-effect: non-scaling-stroke; }
+.jf-pennies__chart .is-band { fill: var(--accent-tint); }
+.jf-pennies__chart .is-zero { stroke: var(--border); stroke-dasharray: 4 4; }
+.jf-pennies__chart .is-lead { stroke: var(--data-you); stroke-width: 3px; stroke-linejoin: round; }
 .hero__try { margin-top: var(--space-3); font-weight: 600; font-size: 15px; line-height: 22px; }
 
 /* ---------- About ---------- */
@@ -252,6 +280,8 @@ a.paper__title:hover { color: var(--accent); text-decoration: underline; }
   .jf-fig__legend { flex-wrap: wrap; }
   .jf-fig__legend i { flex-basis: 72px; }
   .jf-quiz__options { gap: var(--space-2); }
+  .jf-pennies .jf-pennies__table { font-size: 14px; }
+  .jf-pennies .jf-pennies__table th, .jf-pennies .jf-pennies__table td { padding: var(--space-2); }
   .jf-quiz__options button { padding: var(--space-3); }
   .jf-quiz__models li { grid-template-columns: 136px minmax(0, 1fr) 48px; }
   .paper__links { grid-column: 1; }

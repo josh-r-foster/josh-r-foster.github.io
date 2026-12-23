@@ -1,0 +1,47 @@
+---
+layout: default
+title: Do Language Models Mix? Experimental Evidence from Asymmetric Matching Pennies
+nav: research
+pennies: true
+summary: Can language models choose a mixed strategy, and can they carry one out? An experiment with six models, and a game to test yourself.
+---
+<header class="page-head">
+  <div class="wrap">
+    <p class="label">Working paper</p>
+    <h1 class="h1">{{ page.title }}</h1>
+    <p class="lead">{{ page.summary }}</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="https://arxiv.org/abs/2611.33265">Paper</a>
+      <a class="btn" href="#play">Play the game</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="page-body">
+    <article>
+      <section class="jf-quiz-section jf-quiz-section--first" id="play" aria-labelledby="game-title">
+        <p class="label">Try it</p>
+        <h2 class="h2" id="game-title">Can you outplay a machine at matching pennies?</h2>
+        <div class="figure-frame jf-quiz jf-pennies" data-jf-pennies>
+          <p class="jf-fig__fallback">Loading the game. It needs JavaScript.</p>
+        </div>
+      </section>
+
+      <section class="prose" style="margin-top: var(--space-7)" aria-labelledby="abs-title">
+        <h2 id="abs-title">Abstract</h2>
+        <p>I test whether language models can select and implement mixed strategies using asymmetric matching pennies and a task with prescribed choice probabilities. Several models respond to their own payoffs, contrary to equilibrium and resembling human experimental subjects. Without randomization tools, no tested model reliably implements prescribed probabilities. Prompting models with their choice histories alone does not resolve this failure.</p>
+        <p>While an external randomizer sharply improves implementation, I find most models remain exploitable by an opportunistic opponent. These results provide guidance on the delegation of strategic decisions to AI systems based on language models.</p>
+      </section>
+    </article>
+
+    <aside class="aside">
+      <dl>
+        <dt class="label">Status</dt><dd>Working paper, under review</dd>
+        <dt class="label">Models</dt><dd>Gemma 4 31B, Qwen3.8 27B, Nemotron 3.5 Lightning, Claude Haiku 5.5, GPT-6 Luna, Gemini 3.8 Flash</dd>
+        <dt class="label">Topics</dt><dd>Mixed strategies · Language models · Delegation</dd>
+        <dt class="label">More</dt><dd><a href="{{ "/research/" | prepend: site.baseurl }}">All papers</a></dd>
+      </dl>
+    </aside>
+  </div>
+</div>
