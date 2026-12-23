@@ -24,7 +24,8 @@ const timeRange = (slot, duration, zone) => `${timeText(slot, zone)} – ${timeT
 const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 const button = (label, token = 'primary', settings = '') => `<button class="button ${token}" type="button" ${settings}>${label}</button>`;
 const home = '<a class="back" href="./"><span aria-hidden="true">←</span> All polls</a>';
-const hero = '<section class="hero"><h1>Josh wants to meet with you.</h1><p>And he found the free polling apps annoying so he vibe coded this.</p></section>';
+const organizerHero = '<section class="hero"><h1>Meeting Polls</h1></section>';
+const guestHero = '<section class="hero"><h1>Josh wants to meet with you.</h1><p>And he found the free polling apps annoying so he vibe coded this.</p></section>';
 const organizerSignOut = () => auth?.currentUser ? button('Sign out', 'text-button', 'data-sign-out') : '';
 
 function linkFor(id, token) {
@@ -128,7 +129,7 @@ function bindCalendar(poll) {
 }
 
 function showSignIn(message = '') {
-  render(`${hero}<section class="card narrow"><h2>Organizer sign-in</h2>
+  render(`${organizerHero}<section class="card narrow"><h2>Organizer sign-in</h2>
     <p class="subtle">Sign in with your organizer account to create and manage meeting polls.</p>
     <div class="fields"><div class="form-actions">${button('Sign in with Google', 'primary', 'id="sign-in"')}
     <p class="status ${message ? 'error' : ''}" role="status">${escapeHtml(message)}</p></div></div></section>`);
@@ -192,7 +193,7 @@ function proposedTime(date, time) {
 
 function showDashboard(polls) {
   document.title = 'Meeting Polls · Joshua Foster';
-  render(`${hero}<div class="columns">
+  render(`${organizerHero}<div class="columns">
     <section class="card">
       <h2>Create a poll</h2>
       <form id="create-poll" class="fields">
@@ -287,11 +288,11 @@ function showDashboard(polls) {
   });
 }
 
-function heading(poll, back = '') {
+function heading(poll, { back = '', titleTag = 'h1' } = {}) {
   document.title = `${poll.title} · Meeting Polls`;
   return `${back}<header class="page-heading">
     ${poll.closedAt ? '<span class="badge">Time confirmed</span>' : ''}
-    <h1>${escapeHtml(poll.title)}</h1>${poll.description ? `<p class="description">${escapeHtml(poll.description)}</p>` : ''}
+    <${titleTag}>${escapeHtml(poll.title)}</${titleTag}>${poll.description ? `<p class="description">${escapeHtml(poll.description)}</p>` : ''}
   </header>`;
 }
 
@@ -310,7 +311,7 @@ function showResults(poll) {
   });
   const ranked = [...rows].sort((a, b) => b.yes - a.yes || b.maybe - a.maybe);
   const best = ranked[0];
-  render(`<div class="narrow">${heading(poll, home)}
+  render(`<div class="narrow">${heading(poll, { back: home })}
     ${poll.closedAt ? confirmedMarkup(poll, poll.timezone) : ''}
     ${shareMarkup(poll.id, poll.closedAt
     ? { label: 'Share the confirmed time', description: 'Guests can open the original poll link to see the time and download a calendar invite.' }
@@ -425,7 +426,7 @@ async function showGuest() {
   }
 
   let zone = localZone;
-  render(`<div class="narrow">${heading(poll)}
+  render(`${guestHero}<div class="narrow">${heading(poll, { titleTag: 'h2' })}
     <section class="card">
       <h2>${token ? 'Edit your availability' : 'Mark your availability'}</h2>
       <p class="subtle">Your individual response is visible to the organizer.</p>
@@ -523,7 +524,7 @@ try {
   if (guestId) {
     await showGuest();
   } else if (!apiBase) {
-    render(`${hero}<section class="card narrow"><h2>Meeting polls are unavailable</h2>
+    render(`${organizerHero}<section class="card narrow"><h2>Meeting polls are unavailable</h2>
       <p class="subtle">The poll service hasn’t been connected to this site yet.</p></section>`);
   } else {
     await startOrganizer();
