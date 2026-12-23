@@ -274,6 +274,41 @@ a.paper__title:hover { color: var(--accent); text-decoration: underline; }
 .jf-reserve__key i.is-you { border-color: var(--data-you); }
 .jf-reserve__key i.is-bid { border-top: 2px dashed var(--data-neg); }
 .jf-reserve__auction { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-left: 3px solid var(--data-neg); background: var(--surface); }
+
+/* ---------- Plan the year (js/fundraiser-plan.js). Its slider uses the Set the reserve styles. ---------- */
+.jf-plan__formats { list-style: none; margin: 0; padding: 0; }
+.jf-plan__formats li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
+.jf-plan__formats li:first-child { padding-top: 0; }
+.jf-plan__formats li > div > b, .jf-plan__formats li > div > span { display: block; }
+.jf-plan__formats li > div > span { font-size: 15px; line-height: 22px; color: var(--ink-soft); }
+.jf-plan__formats li > div > .jf-plan__facts { color: var(--ink); font-weight: 600; }
+.jf-plan__count { display: flex; align-items: center; }
+.jf-plan__count button { width: 44px; height: 44px; padding: 0; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); color: var(--ink); font: 400 22px/1 var(--font-sans); cursor: pointer; touch-action: manipulation; }
+.jf-plan__count button:hover:enabled { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.jf-plan button:disabled { opacity: 0.4; cursor: default; }
+.jf-plan__count output { width: 40px; text-align: center; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.jf-plan__versus { display: flex; gap: var(--space-4); text-align: center; font-size: 13px; line-height: 18px; color: var(--ink-soft); }
+.jf-plan__versus b { display: block; font-size: 22px; line-height: 28px; font-variant-numeric: tabular-nums; }
+.jf-plan__versus .is-you { color: var(--data-you); }
+.jf-plan__versus .is-best { color: var(--accent); }
+.jf-plan .jf-plan__formats [hidden] { display: none; }
+.jf-plan__result { margin-top: var(--space-5); outline: none; }
+.jf-plan__chart { margin-top: var(--space-4); padding: var(--space-3); background: var(--surface); }
+.jf-plan__plot { position: relative; margin-top: var(--space-2); border: solid var(--border); border-width: 0 0 1px 1px; }
+.jf-plan__plot svg { display: block; width: 100%; height: 300px; }
+.jf-plan__plot path { fill: none; stroke: var(--rule); stroke-width: 4px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.jf-plan__plot .is-over { opacity: 0.4; }
+.jf-plan__plot .is-best { stroke: var(--accent); stroke-width: 16px; }
+.jf-plan__plot .is-you { stroke: var(--data-you); stroke-width: 10px; }
+.jf-plan__plot span { position: absolute; transform: translateY(-50%); line-height: 18px; white-space: nowrap; }
+.jf-plan__xaxis { text-align: right; }
+.jf-plan__key { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+.jf-plan__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.jf-plan__key i { width: 10px; height: 10px; border-radius: 50%; background: var(--rule); }
+.jf-plan__key .is-you { background: var(--data-you); }
+.jf-plan__key .is-best { background: var(--accent); }
+.jf-plan__key .is-over { opacity: 0.4; }
+
 .hero__try { margin-top: var(--space-3); font-weight: 600; font-size: 15px; line-height: 22px; }
 
 /* ---------- About ---------- */

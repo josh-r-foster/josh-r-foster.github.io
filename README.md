@@ -48,6 +48,9 @@ bundle exec jekyll serve --drafts
   the paper's fitted tail, `value` is its benchmark seller value and `range` is
   where the bids inform the fit. The reserve is `(value + psi) / (1 - xi)`. Update
   the file if the paper's estimates change.
+- **Plan the year** — `js/fundraiser-plan.js`, loaded with `plan: true`. The mean and
+  standard deviation of revenue for each format, at the top of the file, are the
+  points in Figure 6b of the paper, rounded to $1.
 - **Play links** — set `play:` on a paper in `_data/papers.yml` to link its
   interactive from the paper lists.
 - **Drafts** — `_drafts/title.md` (or `rake draft['title']`)
@@ -67,7 +70,7 @@ _data/papers.yml    Papers listed on the home and Research pages
 _includes/          Shared HTML partials (head, header, footer, paper row)
 _layouts/           Jekyll layouts (default, post = paper, course, page, about, cv)
 css/site.css        All site styles
-js/                 Site scripts (the indifference figure, You vs. Llama, matching pennies and Set the reserve)
+js/                 Site scripts (the indifference figure, You vs. Llama, matching pennies, Set the reserve and Plan the year)
 images/             Site and slide-deck images
 courses/            Course landing pages and slide decks
   bus-259/lectures/
