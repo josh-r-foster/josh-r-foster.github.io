@@ -172,15 +172,10 @@ Abbreviated version published in <em>Academy of Management Annual Meeting Procee
 ## Working Papers
 ### Under Review
 
-__The Innate Economic Preferences of Language Models__
+<a href="https://arxiv.org/abs/2607.26288">__The Innate Economic Preferences of Language Models__</a>
 
 `with`
  * Joy Buchanan
-
-__Aligning AI Decision-Making with Organizational Values: Synthetic Experiments in a Multi-Stakeholder Utility Framework__
-
-`with`
- * Shannon Rawski
 
 <a href="https://arxiv.org/abs/2611.18785">__Setting Optimal Reserve Prices using Fine-Tuned Language Models__</a>
 
@@ -264,4 +259,4 @@ __Reviewer for:__ <em>Games and Economic Behavior</em>, <em>Nature</em>, <em>Jou
 
 Sunny weekends: running, woodworking, on the swing with my kids.
 
-<p class="small">Last updated November 2, 2026.</p>
+<p class="small">Last updated December 23, 2026.</p>

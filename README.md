@@ -30,9 +30,9 @@ bundle exec jekyll serve --drafts
 
 ## Authoring
 
-- **Papers** — add an entry to `_data/papers.yml`, newest first. The home page
-  lists the five most recent with `status: "published"`; the Research page lists
-  the rest under "Working papers". A paper can
+- **Papers** — add an entry to `_data/papers.yml`, newest first. Both the home
+  and Research pages list the working papers. The home page shows the five
+  most recent publications. A paper can
   also have its own page as a post: `_posts/YYYY-MM-DD-title.md` (or
   `rake post['title']`); set the entry's `page:` to the post's URL.
 - **Interactive figure** — `js/indifference-figure.js`, loaded on pages whose

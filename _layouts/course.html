@@ -13,8 +13,29 @@ nav: teaching
 
 <div class="wrap">
   <div class="page-body page-body--single">
-    <article class="prose course-body">
+    <article class="prose">
       {{ content }}
     </article>
   </div>
+  {% if page.sessions %}
+  {% assign slide_dir = "/courses/" | append: page.uid | append: "/lectures/" | prepend: site.baseurl %}
+  <section class="section" aria-labelledby="sessions-title">
+    <div class="section__head"><h2 class="label" id="sessions-title">Sessions</h2></div>
+    <ol class="papers course-sessions">
+      {% for session in page.sessions %}
+        <li class="paper">
+          <span class="paper__year">{{ session.label }}</span>
+          <span class="paper__title">{{ session.title }}</span>
+          {% if session.slides or session.learn %}
+            <span class="paper__links">
+              {% if session.slides %}<a href="{{ slide_dir }}{{ session.slides }}" aria-label="Slides for {{ session.title | escape }}">Slides</a>{% endif %}
+              {% if session.debrief %}<a href="{{ slide_dir }}{{ session.debrief }}" aria-label="Debrief slides for {{ session.title | escape }}">Debrief</a>{% endif %}
+              {% if session.learn %}<a href="{{ session.learn | escape }}" aria-label="{{ session.label | escape }} {{ session.title | escape }} on Ivey Learn">Ivey Learn</a>{% endif %}
+            </span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
 </div>

@@ -1,11 +1,12 @@
 <footer class="site-footer">
   <div class="wrap">
-    <span>Joshua Foster · <a href="https://www.ivey.uwo.ca/">Ivey Business School</a>, Western University · <a href="mailto:{{ site.email }}">{{ site.email }}</a></span>
+    <span>Joshua Foster · <a href="https://www.ivey.uwo.ca/">Ivey Business School</a>, <a href="https://www.uwo.ca/">Western University</a> · <a href="mailto:{{ site.email }}">{{ site.email }}</a></span>
     <nav aria-label="Elsewhere">
       {% if site.google_scholar_id %}<a href="https://scholar.google.com/citations?hl=en&amp;user={{ site.google_scholar_id }}">Google Scholar</a>{% endif %}
       {% if site.github_username %}<a href="https://github.com/{{ site.github_username }}">GitHub</a>{% endif %}
       {% if site.linkedin_username %}<a href="https://www.linkedin.com/in/{{ site.linkedin_username }}">LinkedIn</a>{% endif %}
       <a href="https://econbench.ai">econbench.ai</a>
+      <a href="https://magistri.ai" aria-label="Sidekick at magistri.ai">magistri.ai</a>
       <a href="{{ "/fun/" | prepend: site.baseurl }}">Fun</a>
     </nav>
   </div>

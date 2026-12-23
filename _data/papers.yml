@@ -1,15 +1,15 @@
 # Papers shown on the home page and the Research page, newest first within each status.
-# The home page lists the five most recent entries with status "published".
-# The Research page lists everything that isn't published under "Working papers".
-# Generated from resume.md; keep the two in step when you add a paper.
+# Both pages list the working papers. The home page limits publications to five.
+# Keep paper information in step with resume.md.
 # status: published | under review | working paper
 
-- title: "Do LLMs Have Utility Functions?"
+- title: "The Innate Economic Preferences of Language Models"
   year: 2026
-  status: "working paper"
+  status: "under review"
+  url: "https://arxiv.org/abs/2607.26288"
   page: "/research/ai-preferences/"
   talk: "/research/ai-preferences/presentation.html"
-  coauthors: []
+  coauthors: ["Joy Buchanan"]
 
 - title: "Setting Optimal Reserve Prices using Fine-Tuned Language Models"
   year: 2026
@@ -22,19 +22,6 @@
   status: "under review"
   url: "https://arxiv.org/abs/2611.33265"
   coauthors: []
-
-- title: "Decoding Consumer Preferences Using Attention-Based Language Models"
-  year: 2025
-  status: "under review"
-  talk: "/research/learning-preferences/20-minutes.html"
-  coauthors: ["Fredrik Ødegaard"]
-
-- title: "Aligning AI Decision-Making with Organizational Values: Synthetic Experiments in a Multi-Stakeholder Utility Framework"
-  year: 2025
-  status: "under review"
-  pdf: "/research/ai-manager/SSRN__ai_manager.pdf"
-  talk: "/research/ai-manager/20-minutes.html"
-  coauthors: ["Shannon Rawski"]
 
 - title: "Auctions for Risk Averse Charities"
   year: 2025
