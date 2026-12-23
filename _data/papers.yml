@@ -16,6 +16,8 @@
   year: 2026
   status: "under review"
   url: "https://arxiv.org/abs/2611.18785"
+  page: "/research/reserve-prices/"
+  play: "/research/reserve-prices/#price-the-car"
   coauthors: ["Fredrik Ødegaard"]
 
 - title: "Do Language Models Mix? Experimental Evidence from Asymmetric Matching Pennies"
