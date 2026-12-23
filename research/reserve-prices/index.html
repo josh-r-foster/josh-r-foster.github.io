@@ -27,7 +27,7 @@ summary: Can a language model read a vehicle listing and set the seller's reserv
         <div class="figure-frame jf-reader" data-jf-reader data-src="{{ "/research/reserve-prices/data/bmw_listing.json" | prepend: site.baseurl }}">
           <p class="jf-fig__fallback">Loading the listing. It needs JavaScript.</p>
         </div>
-        <p class="caption">The estimate is the median of the model’s predicted price. The range leaves out the lowest and highest 10%. The model stops mid-sentence because it can only read about 500 word pieces.</p>
+        <p class="caption">The estimate is the median of the model’s predicted sale price, which is set by the second-highest bidder’s valuation. The range leaves out the lowest and highest 10%. The model stops mid-sentence because it can only read about 500 word pieces.</p>
         <p class="caption"><b>These are not the paper’s reserve prices.</b> They come from an earlier version of this project, <a href="https://arxiv.org/abs/2507.17564">Decoding Consumer Preferences Using Attention-Based Language Models</a>. The listing is from <a href="https://bringatrailer.com/listing/1974-bmw-3-0cs-75/">Bring a Trailer</a>.</p>
       </section>
 

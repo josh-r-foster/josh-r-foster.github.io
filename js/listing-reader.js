@@ -51,7 +51,7 @@
         '<div class="jf-reader__axis data" aria-hidden="true">' + ticks.map(function (t) {
           return '<span style="left:' + t / top * 100 + '%">$' + t / 1000 + (t ? 'k' : '') + '</span>';
         }).join('') + '</div>' +
-        '<p class="jf-reader__key small"><span><i class="is-now"></i>Predicted price now</span><span><i class="is-first"></i>From the title and date alone</span></p>' +
+        '<p class="jf-reader__key small"><span><i class="is-now"></i>Predicted sale price now</span><span><i class="is-first"></i>From the title and date alone</span></p>' +
       '</div>' +
       '<div class="jf-reader__controls">' +
         '<button type="button" class="jf-quiz__btn"></button>' +
