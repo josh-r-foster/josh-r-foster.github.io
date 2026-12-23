@@ -3,6 +3,7 @@ layout: default
 title: The Innate Economic Preferences of Language Models
 nav: research
 figure: true
+quiz: true
 summary: A structural method for measuring the economic preferences of language models, and for testing whether their choices obey the axioms of rationality.
 ---
 <header class="page-head">
@@ -26,7 +27,15 @@ summary: A structural method for measuring the economic preferences of language 
         <div class="figure-frame">
           <div data-jf-figure="full" data-src="{{ "/research/ai-preferences/data/indifference_grid.json" | prepend: site.baseurl }}"></div>
         </div>
-        <p class="caption"><b>Figure 1.</b> Position-corrected preference (Δz) of Llama 3.1 8B for each portfolio over the base portfolio (μ 10, σ 30, ringed). Green cells are preferred to the base and purple cells are not. The black line is the estimated indifference curve. Hover, or focus the chart and use the arrow keys, to read any cell.</p>
+        <p class="caption"><b>Figure 1.</b> Position-corrected preference (Δz) of Llama 3.1 8B for each portfolio over the base portfolio (μ 10, σ 30, ringed). Green cells are preferred to the base and purple cells are not. The black line is the raw indifference contour, where Δz crosses zero. It is not the fitted curve from the paper, which appears in the results of You vs. Llama below. Hover, or focus the chart and use the arrow keys, to read any cell.</p>
+      </section>
+
+      <section class="jf-quiz-section" id="you-vs-llama" aria-labelledby="quiz-title">
+        <p class="label">Try it</p>
+        <h2 class="h2" id="quiz-title">You vs. Llama</h2>
+        <div class="figure-frame jf-quiz" data-jf-quiz data-src="{{ "/research/ai-preferences/data/indifference_grid.json" | prepend: site.baseurl }}">
+          <p class="jf-fig__fallback">Loading the choice test. It needs JavaScript.</p>
+        </div>
       </section>
 
       <section class="prose" style="margin-top: var(--space-7)" aria-labelledby="abs-title">

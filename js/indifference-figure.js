@@ -1,7 +1,9 @@
 /* Live indifference-curve figure for "Do LLMs Have Utility Functions?".
    Markup: <div data-jf-figure="full" data-src="/research/ai-preferences/data/indifference_grid.json"></div>
    Data: {sigma:[...], mu:[...], scores:[muIndex][sigmaIndex], base_mu, base_sigma}, from export_indifference_grid.py.
-   Colours come from the CSS custom properties in /css/site.css. Nothing animates. */
+   Colours come from the CSS custom properties in /css/site.css. Nothing animates.
+   mountIndifference also takes opts.curves [{name, color: '--css-var', points: [[sigma, mu|null]], band: [points, points]}],
+   drawn in place of the zero contour, opts.dots [{mu, sigma, filled}] and opts.label. js/risk-quiz.js uses these. */
 (function () {
 
   function cssVar(el, name, fallback) {
@@ -59,9 +61,11 @@
     el.classList.add('jf-fig');
     el.innerHTML =
       '<div class="jf-fig__readout" aria-live="polite"></div>' +
-      '<canvas class="jf-fig__canvas" tabindex="0" role="img" aria-label="Heatmap of how strongly the model prefers each portfolio over the base portfolio, by risk and expected return, with the estimated indifference curve."></canvas>' +
-      '<div class="jf-fig__legend"><span>Prefers base</span><i></i><span>Prefers option</span></div>';
+      '<canvas class="jf-fig__canvas" tabindex="0" role="img"></canvas>' +
+      '<div class="jf-fig__legend"><span>Prefers base</span><i></i><span>Prefers option</span>' +
+      (opts.curves || []).map(function (c) { return '<span class="jf-fig__key"><b style="background: var(' + c.color + ')"></b>' + c.name + '</span>'; }).join('') + '</div>';
     var canvas = el.querySelector('canvas'), readout = el.querySelector('.jf-fig__readout');
+    canvas.setAttribute('aria-label', opts.label || 'Heatmap of how strongly the model prefers each portfolio over the base portfolio, by risk and expected return, with the raw indifference contour.');
     var ctx = canvas.getContext('2d');
     var nx = GRID.sigma.length, ny = GRID.mu.length;
     var sel = { i: GRID.mu.indexOf(GRID.base_mu), j: GRID.sigma.indexOf(GRID.base_sigma) };
@@ -102,12 +106,14 @@
       }
       // indifference curve
       ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.lineCap = 'round';
-      ctx.beginPath();
-      SEGS.forEach(function (s) {
-        ctx.moveTo(L + (s[0][1] + 0.5) * cw, T + (ny - 1 - s[0][0] + 0.5) * ch);
-        ctx.lineTo(L + (s[1][1] + 0.5) * cw, T + (ny - 1 - s[1][0] + 0.5) * ch);
-      });
-      ctx.stroke();
+      if (opts.curves) drawCurves(); else {
+        ctx.beginPath();
+        SEGS.forEach(function (s) {
+          ctx.moveTo(L + (s[0][1] + 0.5) * cw, T + (ny - 1 - s[0][0] + 0.5) * ch);
+          ctx.lineTo(L + (s[1][1] + 0.5) * cw, T + (ny - 1 - s[1][0] + 0.5) * ch);
+        });
+        ctx.stroke();
+      }
       // base portfolio
       var bi = GRID.mu.indexOf(GRID.base_mu), bj = GRID.sigma.indexOf(GRID.base_sigma);
       ctx.beginPath(); ctx.arc(L + (bj + 0.5) * cw, T + (ny - 1 - bi + 0.5) * ch, Math.max(4, cw * 0.6), 0, Math.PI * 2);
@@ -130,6 +136,37 @@
         ctx.fillText('expected return μ →', -2, -3); ctx.restore();
       }
       setReadout();
+
+      // The grid is evenly spaced, so values between cells interpolate linearly.
+      function px(sigma) { return L + ((sigma - GRID.sigma[0]) / (GRID.sigma[1] - GRID.sigma[0]) + 0.5) * cw; }
+      function py(mu) { return T + (ny - 1 - (mu - GRID.mu[0]) / (GRID.mu[1] - GRID.mu[0]) + 0.5) * ch; }
+      function drawCurves() {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+        ctx.lineJoin = 'round';
+        // A null return means no return is enough, which is far above the top of the chart.
+        function at(p) { return [px(p[0]), p[1] === null ? T - 10 * ph : py(p[1])]; }
+        function trace(points) {
+          points.forEach(function (p) { var q = at(p); ctx.lineTo(q[0], q[1]); });
+        }
+        opts.curves.forEach(function (c) {
+          if (!c.band) return;
+          ctx.beginPath(); trace(c.band[0]); trace(c.band[1].slice().reverse()); ctx.closePath();
+          ctx.globalAlpha = 0.3; ctx.fillStyle = cssVar(el, c.color, line); ctx.fill(); ctx.globalAlpha = 1;
+        });
+        opts.curves.forEach(function (c) {
+          ctx.beginPath(); trace(c.points);
+          ctx.strokeStyle = cssVar(el, '--surface', '#fff'); ctx.lineWidth = 6; ctx.stroke();
+          ctx.strokeStyle = cssVar(el, c.color, line); ctx.lineWidth = 3; ctx.stroke();
+        });
+        (opts.dots || []).forEach(function (d) {
+          ctx.beginPath(); ctx.arc(px(d.sigma), py(d.mu), 4, 0, Math.PI * 2);
+          ctx.fillStyle = d.filled ? cssVar(el, '--data-you', line) : cssVar(el, '--surface', '#fff'); ctx.fill();
+          ctx.strokeStyle = line; ctx.lineWidth = 1.5; ctx.stroke();
+        });
+        ctx.restore();
+        ctx.strokeStyle = line; ctx.lineWidth = 2;
+      }
     }
 
     function pick(e) {

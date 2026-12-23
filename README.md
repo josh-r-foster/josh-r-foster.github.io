@@ -38,6 +38,9 @@ bundle exec jekyll serve --drafts
 - **Interactive figure** — `js/indifference-figure.js`, loaded on pages whose
   front matter sets `figure: true`; it reads
   `research/ai-preferences/data/indifference_grid.json`.
+- **You vs. Llama** — `js/risk-quiz.js`, loaded with `quiz: true` (it also needs
+  `figure: true`). The model estimates at the top of the file come from Tables 4
+  and 12 of the paper, so update them if the paper's estimates change.
 - **Drafts** — `_drafts/title.md` (or `rake draft['title']`)
 - **Portfolio entries** — `_portfolio/*.md`
 - **Slide decks** — copy an existing deck under `courses/<course>/lectures/`
@@ -55,7 +58,7 @@ _data/papers.yml    Papers listed on the home and Research pages
 _includes/          Shared HTML partials (head, header, footer, paper row)
 _layouts/           Jekyll layouts (default, post = paper, course, page, about, cv)
 css/site.css        All site styles
-js/                 Site scripts (the interactive indifference figure)
+js/                 Site scripts (the indifference figure and the You vs. Llama quiz)
 images/             Site and slide-deck images
 courses/            Course landing pages and slide decks
   bus-259/lectures/
