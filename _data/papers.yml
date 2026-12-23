@@ -34,8 +34,9 @@
   venue: "Journal of Public Economics"
   details: "249, 2025, 105452"
   url: "https://www.sciencedirect.com/science/article/pii/S0047272725001501"
-  page: "/research/publication/2022/05/31/auctions-for-risk-averse-charities/"
+  page: "/research/risk-averse-charities/"
   talk: "/research/risk-averse-charities/20-minute.html"
+  play: "/research/risk-averse-charities/#plan"
   coauthors: ["Jeff Carpenter", "Peter Hans Matthews"]
 
 - title: "The Devil is in the Details: Sexual Harassment e-Training Design Choices and Perceived Messenger Integrity"
