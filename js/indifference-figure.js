@@ -65,7 +65,7 @@
       '<div class="jf-fig__legend"><span>Prefers base</span><i></i><span>Prefers option</span>' +
       (opts.curves || []).map(function (c) { return '<span class="jf-fig__key"><b style="background: var(' + c.color + ')"></b>' + c.name + '</span>'; }).join('') + '</div>';
     var canvas = el.querySelector('canvas'), readout = el.querySelector('.jf-fig__readout');
-    canvas.setAttribute('aria-label', opts.label || 'Heatmap of how strongly the model prefers each portfolio over the base portfolio, by risk and expected return, with the estimated indifference curve.');
+    canvas.setAttribute('aria-label', opts.label || 'Heatmap of how strongly the model prefers each portfolio over the base portfolio, by risk and expected return, with the raw indifference contour.');
     var ctx = canvas.getContext('2d');
     var nx = GRID.sigma.length, ny = GRID.mu.length;
     var sel = { i: GRID.mu.indexOf(GRID.base_mu), j: GRID.sigma.indexOf(GRID.base_sigma) };
