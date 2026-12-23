@@ -43,6 +43,11 @@ bundle exec jekyll serve --drafts
   and 12 of the paper, so update them if the paper's estimates change.
 - **Matching pennies game** — `js/pennies-game.js`, loaded with `pennies: true`.
   The model shares in it come from Table E.1 and Section 3 of the paper.
+- **Price the car** — `js/listing-reader.js`, loaded with `reader: true`. It reads
+  `research/reserve-prices/data/bmw_listing.json`, which
+  `export_listing_predictions.py` in the same folder builds from the learning
+  preferences talk. The high bid is set on the page with `data-high-bid`.
+  These are an earlier model's predictions, not the paper's reserves.
 - **Play links** — set `play:` on a paper in `_data/papers.yml` to link its
   interactive from the paper lists.
 - **Drafts** — `_drafts/title.md` (or `rake draft['title']`)
@@ -62,7 +67,7 @@ _data/papers.yml    Papers listed on the home and Research pages
 _includes/          Shared HTML partials (head, header, footer, paper row)
 _layouts/           Jekyll layouts (default, post = paper, course, page, about, cv)
 css/site.css        All site styles
-js/                 Site scripts (the indifference figure, You vs. Llama and matching pennies)
+js/                 Site scripts (the indifference figure, You vs. Llama, matching pennies and Price the car)
 images/             Site and slide-deck images
 courses/            Course landing pages and slide decks
   bus-259/lectures/
