@@ -2,8 +2,8 @@
 layout: default
 title: Setting Optimal Reserve Prices using Fine-Tuned Language Models
 nav: research
-reader: true
-summary: Can a language model read a vehicle listing and set the seller's reserve price? Watch a model price a car one word at a time.
+reserve: true
+summary: Can a language model read a vehicle listing and set the seller's reserve price? Set a reserve for a real car, then see the model’s.
 ---
 <header class="page-head">
   <div class="wrap">
@@ -12,7 +12,7 @@ summary: Can a language model read a vehicle listing and set the seller's reserv
     <p class="lead">{{ page.summary }}</p>
     <div class="actions">
       <a class="btn btn--primary" href="https://arxiv.org/abs/2611.18785">Paper</a>
-      <a class="btn" href="#price-the-car">Price the car</a>
+      <a class="btn" href="#set-the-reserve">Set the reserve</a>
     </div>
   </div>
 </header>
@@ -20,21 +20,22 @@ summary: Can a language model read a vehicle listing and set the seller's reserv
 <div class="wrap">
   <div class="page-body">
     <article>
-      <section class="jf-quiz-section jf-quiz-section--first" id="price-the-car" aria-labelledby="reader-title">
+      <section class="jf-quiz-section jf-quiz-section--first" id="set-the-reserve" aria-labelledby="reserve-title">
         <p class="label">Try it</p>
-        <h2 class="h2" id="reader-title">Price the car, one word at a time</h2>
-        <p style="margin-top: var(--space-3)">This is a real auction listing for a 1974 BMW 3.0CS. Press start, or drag the slider, to see how the model’s price changes with each word.</p>
-        <div class="figure-frame jf-reader" data-jf-reader data-src="{{ "/research/reserve-prices/data/bmw_listing.json" | prepend: site.baseurl }}" data-high-bid="82500">
-          <p class="jf-fig__fallback">Loading the listing. It needs JavaScript.</p>
+        <h2 class="h2" id="reserve-title">Set the reserve</h2>
+        <p style="margin-top: var(--space-3)">You are advising the seller of a car at auction. If bidding doesn’t reach the reserve price, the car doesn’t automatically sell and the seller keeps what it is worth to them. What reserve would you set?</p>
+        <div class="figure-frame jf-reserve" data-jf-reserve data-src="{{ "/research/reserve-prices/data/listings.json" | prepend: site.baseurl }}">
+          <p class="jf-fig__fallback">Loading the cars. This needs JavaScript.</p>
         </div>
-        <p class="caption">The estimate is the median of the model’s predicted sale price, which is set by the second-highest bidder’s valuation. The range leaves out the lowest and highest 10%. The model stops mid-sentence because it can only read about 500 word pieces.</p>
-        <p class="caption"><b>These are not the paper’s reserve prices.</b> They come from an earlier version of this project, <a href="https://arxiv.org/abs/2507.17564">Decoding Consumer Preferences Using Attention-Based Language Models</a>. The listing is from <a href="https://bringatrailer.com/listing/1974-bmw-3-0cs-75/">Bring a Trailer</a>.</p>
+        <p class="caption">The model’s reserves use the paper’s estimates, rounded to $100. The model read each full listing on Bring a Trailer, not the short summary here. Sellers don’t reveal what a car is worth to them, so each one starts at the paper’s benchmark: 46.7% of the predicted second-highest bid, chosen so that the model’s reserves are met as often as sellers’ own.</p>
+        <p class="caption">The shaded curve is for a single interested buyer, because the paper doesn’t estimate how many buyers there are. With many bidders the best reserve is the same, but missing it usually costs less. These six cars were picked to show different outcomes, so they don’t show how often the model does well.</p>
       </section>
 
       <section class="prose" style="margin-top: var(--space-7)" aria-labelledby="read-title">
         <h2 id="read-title">What to look for</h2>
-        <p>Early words move the price most, because the model has little else to go on. “Refurbished” raises it and “rust” lowers it, although the listing says the rust was repaired. By the end, each new word changes little.</p>
-        <p>A jump shows how sensitive the model is to a word at that point in the text. It doesn’t show what that feature is worth to buyers. The same word can move the price differently somewhere else in the listing.</p>
+        <p>The reserve isn’t a prediction of the sale price. It is often well below the final bid, because its job is to protect the seller when bidding is weak.</p>
+        <p>It depends on two things: what the car is worth to the seller, and how much the keenest buyers might pay. The model estimates the second from the listing’s text.</p>
+        <p>One auction can’t show whether a reserve was right. Setting it is a bet made before anyone bids.</p>
         <h2>About the paper</h2>
         <p>A reserve price is the lowest price a seller will accept. The paper fine-tunes a language model on listing descriptions and past bids so that it can recommend a reserve for each item. It studies about 65,800 used-vehicle auctions held on Bring a Trailer between 2014 and 2023.</p>
       </section>

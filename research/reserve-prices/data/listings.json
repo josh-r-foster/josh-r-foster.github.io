@@ -1,0 +1,122 @@
+[
+ {
+  "title": "2001 Porsche 911 Turbo",
+  "url": "https://bringatrailer.com/listing/2001-porsche-911-turbo-65/",
+  "closed": "August 2019",
+  "facts": [
+   "Six-speed manual, all-wheel drive",
+   "About 49,000 miles",
+   "Silver over black leather, with a few scratches and chips",
+   "Clean accident report"
+  ],
+  "psi": 4231.6,
+  "xi": 0.04818,
+  "value": 15300,
+  "range": [
+   12528,
+   64000
+  ],
+  "highBid": 44250,
+  "reserveMet": true
+ },
+ {
+  "title": "1997 Toyota T100 SR5",
+  "url": "https://bringatrailer.com/listing/1997-toyota-t100/",
+  "closed": "December 2018",
+  "facts": [
+   "V6 pickup, automatic, rear-wheel drive",
+   "About 87,000 miles",
+   "One owner from new, with service records",
+   "Small dings and a chipped windshield"
+  ],
+  "psi": 1091.6,
+  "xi": 0.13962,
+  "value": 5013,
+  "range": [
+   4100,
+   20000
+  ],
+  "highBid": 13555,
+  "reserveMet": true
+ },
+ {
+  "title": "1986 Ferrari 328 GTS",
+  "url": "https://bringatrailer.com/listing/1986-ferrari-328-gts-20/",
+  "closed": "May 2020",
+  "facts": [
+   "V8, five-speed manual, removable roof",
+   "About 18,000 miles",
+   "Red over black leather",
+   "Timing belts replaced in 2017"
+  ],
+  "psi": 5129.2,
+  "xi": 0.11673,
+  "value": 40175,
+  "range": [
+   9900,
+   133790
+  ],
+  "highBid": 66300,
+  "reserveMet": false
+ },
+ {
+  "title": "1972 Alfa Romeo GTV 2000",
+  "url": "https://bringatrailer.com/listing/1972-alfa-romeo-gtv-37/",
+  "closed": "December 2021",
+  "facts": [
+   "Twin-cam four, five-speed manual",
+   "Repainted in 2021 after rust repairs",
+   "Many suspension and brake parts replaced",
+   "Refurbishment records included"
+  ],
+  "psi": 6400.7,
+  "xi": 0.21982,
+  "value": 37081,
+  "range": [
+   8910,
+   145600
+  ],
+  "highBid": 47999,
+  "reserveMet": true
+ },
+ {
+  "title": "1978 Volkswagen Westfalia Camper",
+  "url": "https://bringatrailer.com/listing/1978-volkswagen-westfalia-camper/",
+  "closed": "June 2017",
+  "facts": [
+   "Rebuilt engine and four-speed manual",
+   "True mileage unknown",
+   "Older repaint in the original beige",
+   "Working sink, stove and fridge"
+  ],
+  "psi": 2433.3,
+  "xi": 0.16428,
+  "value": 13634,
+  "range": [
+   5000,
+   39022
+  ],
+  "highBid": 17800,
+  "reserveMet": false
+ },
+ {
+  "title": "1993 Mazda RX-7 R1",
+  "url": "https://bringatrailer.com/listing/1993-mazda-rx-7-170/",
+  "closed": "January 2022",
+  "facts": [
+   "Twin-turbo rotary engine, five-speed manual",
+   "About 73,000 miles",
+   "Same owner since 1995",
+   "A ding, rock chips and repaired seats"
+  ],
+  "psi": 3169.0,
+  "xi": 0.26442,
+  "value": 24824,
+  "range": [
+   7110,
+   82225
+  ],
+  "highBid": 49007,
+  "reserveMet": true
+ }
+]
