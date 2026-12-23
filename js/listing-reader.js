@@ -1,5 +1,6 @@
 /* Price the car: a model's predicted price for one vehicle listing, after each word it reads.
-   Markup: <div data-jf-reader data-src="…/bmw_listing.json"></div>.
+   Markup: <div data-jf-reader data-src="…/bmw_listing.json" data-high-bid="82500"></div>.
+   The high bid is for a car that did not sell. It is revealed after the last word.
 
    The predictions are precomputed. research/reserve-prices/data/export_listing_predictions.py builds the
    file from the learning preferences talk. Nothing is sent anywhere and no model runs in the page. */
@@ -18,6 +19,7 @@
     var words = data.words, q = data.quantiles, density = data.density, step = data.step;
     var last = words.length - 1;
     var top = density[0].length * step; // the right edge of the price axis, in dollars
+    var highBid = +el.getAttribute('data-high-bid');
     var at = 0, timer = null;
 
     // The change in the displayed estimate, so the numbers on the page always add up.
@@ -38,6 +40,12 @@
       .sort(function (a, b) { return Math.abs(change(b)) - Math.abs(change(a)); })
       .slice(0, MOVES).sort(function (a, b) { return a - b; });
 
+    // The high bid is not a sale price, so the ending keeps the two apart.
+    var end = q[last], gap = round(end[1]) - highBid;
+    var ending = '<b>The car didn’t sell. Bidding stopped at $' + highBid.toLocaleString('en-US') + '.</b> That is $' +
+      Math.abs(gap).toLocaleString('en-US') + (gap < 0 ? ' above' : ' below') + ' the model’s final estimate' +
+      (highBid >= end[0] && highBid <= end[2] ? ', but inside its 80% range.' : ' and outside its 80% range.');
+
     /* ---------- Markup ---------- */
 
     el.innerHTML =
@@ -47,11 +55,11 @@
       '</div>' +
       '<div class="jf-reader__chart">' +
         '<svg viewBox="0 -1040 ' + top + ' 1040" preserveAspectRatio="none" aria-hidden="true">' +
-          '<path class="is-now"/><path class="is-first" d="' + curve(0) + '"/><path class="is-mid"/></svg>' +
+          '<path class="is-now"/><path class="is-first" d="' + curve(0) + '"/><path class="is-mid"/><path class="is-bid"/></svg>' +
         '<div class="jf-reader__axis data" aria-hidden="true">' + ticks.map(function (t) {
           return '<span style="left:' + t / top * 100 + '%">$' + t / 1000 + (t ? 'k' : '') + '</span>';
         }).join('') + '</div>' +
-        '<p class="jf-reader__key small"><span><i class="is-now"></i>Predicted sale price now</span><span><i class="is-first"></i>From the title and date alone</span></p>' +
+        '<p class="jf-reader__key small"><span><i class="is-now"></i>Predicted sale price now</span><span><i class="is-first"></i>From the title and date alone</span><span class="jf-reader__bidkey" hidden><i class="is-bid"></i>High bid</span></p>' +
       '</div>' +
       '<div class="jf-reader__controls">' +
         '<button type="button" class="jf-quiz__btn"></button>' +
@@ -63,6 +71,7 @@
           '<p class="small jf-reader__count"></p>' +
         '</div>' +
       '</div>' +
+      '<p class="jf-reader__result" aria-live="polite"></p>' +
       '<div class="jf-reader__moves"><p class="label">Jump to the biggest changes</p>' + moves.map(function (i) {
         return '<button type="button" data-word="' + i + '">' + escape(bare(words[i])) + ' <span class="data">' + signed(change(i)) + '</span></button>';
       }).join('') + '</div>' +
@@ -88,6 +97,10 @@
       $('path.is-mid').setAttribute('d', 'M' + r[1] + ' 0 V-1040');
       $('path.is-cursor').setAttribute('d', 'M' + i + ' 0 V' + -trailTop);
       $('.jf-reader__count').textContent = i + ' of ' + last + ' words of the description';
+      var done = i === last;
+      $('path.is-bid').setAttribute('d', done ? 'M' + highBid + ' 0 V-1040' : '');
+      $('.jf-reader__bidkey').hidden = !done;
+      $('.jf-reader__result').innerHTML = done ? ending : 'What did bidders do? Read to the end to find out.';
       slider.value = i;
       slider.setAttribute('aria-valuetext', i + ' words read, estimate ' + money(r[1]));
       for (var k = 0; k < spans.length; k++) spans[k].className = k < i ? 'is-read' : k === i ? (i ? 'is-read is-latest' : 'is-read') : '';

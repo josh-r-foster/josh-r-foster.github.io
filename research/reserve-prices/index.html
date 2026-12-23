@@ -24,7 +24,7 @@ summary: Can a language model read a vehicle listing and set the seller's reserv
         <p class="label">Try it</p>
         <h2 class="h2" id="reader-title">Price the car, one word at a time</h2>
         <p style="margin-top: var(--space-3)">This is a real auction listing for a 1974 BMW 3.0CS. Press start, or drag the slider, to see how the model’s price changes with each word.</p>
-        <div class="figure-frame jf-reader" data-jf-reader data-src="{{ "/research/reserve-prices/data/bmw_listing.json" | prepend: site.baseurl }}">
+        <div class="figure-frame jf-reader" data-jf-reader data-src="{{ "/research/reserve-prices/data/bmw_listing.json" | prepend: site.baseurl }}" data-high-bid="82500">
           <p class="jf-fig__fallback">Loading the listing. It needs JavaScript.</p>
         </div>
         <p class="caption">The estimate is the median of the model’s predicted sale price, which is set by the second-highest bidder’s valuation. The range leaves out the lowest and highest 10%. The model stops mid-sentence because it can only read about 500 word pieces.</p>

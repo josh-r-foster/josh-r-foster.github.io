@@ -46,7 +46,8 @@ bundle exec jekyll serve --drafts
 - **Price the car** — `js/listing-reader.js`, loaded with `reader: true`. It reads
   `research/reserve-prices/data/bmw_listing.json`, which
   `export_listing_predictions.py` in the same folder builds from the learning
-  preferences talk. These are an earlier model's predictions, not the paper's reserves.
+  preferences talk. The high bid is set on the page with `data-high-bid`.
+  These are an earlier model's predictions, not the paper's reserves.
 - **Play links** — set `play:` on a paper in `_data/papers.yml` to link its
   interactive from the paper lists.
 - **Drafts** — `_drafts/title.md` (or `rake draft['title']`)
