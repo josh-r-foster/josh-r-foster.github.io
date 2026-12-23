@@ -9,6 +9,7 @@
   url: "https://arxiv.org/abs/2607.26288"
   page: "/research/ai-preferences/"
   talk: "/research/ai-preferences/presentation.html"
+  play: "/research/ai-preferences/#you-vs-llama"
   coauthors: ["Joy Buchanan"]
 
 - title: "Setting Optimal Reserve Prices using Fine-Tuned Language Models"
@@ -21,6 +22,8 @@
   year: 2026
   status: "under review"
   url: "https://arxiv.org/abs/2611.33265"
+  page: "/research/matching-pennies/"
+  play: "/research/matching-pennies/#play"
   coauthors: []
 
 - title: "Auctions for Risk Averse Charities"

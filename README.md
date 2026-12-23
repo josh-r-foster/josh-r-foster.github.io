@@ -41,6 +41,10 @@ bundle exec jekyll serve --drafts
 - **You vs. Llama** — `js/risk-quiz.js`, loaded with `quiz: true` (it also needs
   `figure: true`). The model estimates at the top of the file come from Tables 4
   and 12 of the paper, so update them if the paper's estimates change.
+- **Matching pennies game** — `js/pennies-game.js`, loaded with `pennies: true`.
+  The model shares in it come from Table E.1 and Section 3 of the paper.
+- **Play links** — set `play:` on a paper in `_data/papers.yml` to link its
+  interactive from the paper lists.
 - **Drafts** — `_drafts/title.md` (or `rake draft['title']`)
 - **Portfolio entries** — `_portfolio/*.md`
 - **Slide decks** — copy an existing deck under `courses/<course>/lectures/`
@@ -58,7 +62,7 @@ _data/papers.yml    Papers listed on the home and Research pages
 _includes/          Shared HTML partials (head, header, footer, paper row)
 _layouts/           Jekyll layouts (default, post = paper, course, page, about, cv)
 css/site.css        All site styles
-js/                 Site scripts (the indifference figure and the You vs. Llama quiz)
+js/                 Site scripts (the indifference figure, You vs. Llama and matching pennies)
 images/             Site and slide-deck images
 courses/            Course landing pages and slide decks
   bus-259/lectures/
