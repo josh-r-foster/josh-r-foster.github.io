@@ -73,14 +73,24 @@ function screen(key, content, setup) {
 }
 
 const actionButton = (type, label, kind = '') => `<button class="button ${kind}" data-act="${type}">${label}</button>`;
+// Between rounds the screen says only what comes next, so results don't influence later rounds.
+function showBreak({ type, round, planned, nextIn }, name, noun) {
+  const counting = nextIn !== null;
+  screen(`${type}/break/${round}/${counting}`, `<p class="label">${name}</p><h1>${noun} ${round} of ${planned} is done</h1>
+    <p class="next">${counting ? `${noun} ${round + 1} starts in <b data-fill="clock"></b>` : `${noun} ${round + 1} starts when you're ready.`}</p>
+    ${status}<div class="actions">${actionButton('begin', counting ? 'Start now' : `Start ${noun.toLowerCase()} ${round + 1}`)}
+    ${counting ? actionButton('hold', 'Hold here', 'secondary') : ''}${actionButton('stop', 'Stop here and show results', 'secondary')}</div>`);
+}
+const resultActions = ({ revealed }, noun) => `${status}<div class="actions">${revealed ? '' : actionButton('reveal', 'Show the prediction')}
+  ${actionButton('finish', 'Finish game', revealed ? '' : 'secondary')}${downloadButton}${actionButton('begin', `Play another ${noun}`, 'secondary')}</div>`;
 const downloadButton = '<button class="button secondary" id="download">Download data (CSV)</button>';
 
 function show(view) {
   latest = view;
-  setClock(view.game?.remaining);
   if (!view.game) showLobby(view);
   else if (view.game.type === 'ultimatum') showUltimatum(view.game);
   else showAuction(view.game);
+  setClock(view.game?.remaining ?? view.game?.nextIn ?? undefined);
 }
 
 function showLobby({ players, previous }) {
@@ -91,9 +101,11 @@ function showLobby({ players, previous }) {
     <h2>Choose a game</h2><div class="game-cards">
     <form data-game="ultimatum"><h3>Ultimatum game</h3><p>One player offers part of a pot. The other accepts it or leaves them both with nothing.</p>
       <label>Pot <select name="pot"><option value="10">$10</option><option value="20">$20</option><option value="100">$100</option></select></label>
+      <label>Rounds <input name="rounds" type="number" min="1" max="20" value="4" required></label>
       <button class="button">Choose</button></form>
     <form data-game="auction"><h3>Double auction</h3><p>Buyers and sellers trade three units each, and prices settle over a few periods.</p>
       <label>Each period <select name="seconds"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180" selected>3 minutes</option><option value="240">4 minutes</option><option value="300">5 minutes</option></select></label>
+      <label>Periods <input name="rounds" type="number" min="1" max="20" value="5" required></label>
       <button class="button">Choose</button></form></div>
     ${status}${previous ? `<p>Results from the last game are kept until the next one ends. ${downloadButton}</p>` : ''}
     <details ${bots ? 'open' : ''}><summary>Try it without a class</summary><form id="bots"><label>Simulated players <input name="count" type="number" min="1" max="70" value="20" required></label>
@@ -148,19 +160,19 @@ function showUltimatum(game) {
       ${status}<div class="actions">${actionButton('begin', 'Start round 1')}${actionButton('finish', 'Back', 'secondary')}</div>`);
   }
   if (phase === 'playing') {
-    screen(`ultimatum/playing/${round}`, `<p class="label">Ultimatum game · Round ${round}</p><h1>Decide on your phone</h1>
+    screen(`ultimatum/playing/${round}`, `<p class="label">Ultimatum game · Round ${round} of ${game.planned}</p><h1>Decide on your phone</h1>
       <div class="progress"><p><b data-fill="offered"></b><span>offers made</span></p><p><b data-fill="done"></b><span>answers given</span></p></div>
-      ${status}<div class="actions">${actionButton('end', 'Show results')}</div><p class="note">Pairs that haven't finished when you show the results are left out.</p>`);
+      ${status}<div class="actions">${actionButton('end', 'End round now', 'secondary')}</div><p class="note">The round ends when every pair has finished. If you end it sooner, unfinished pairs are left out.</p>`);
     return fill({ offered: `${game.offered} of ${game.pairs}`, done: `${game.done} of ${game.pairs}` });
   }
-  screen(`ultimatum/results/${round}/${revealed}`, `<p class="label">Ultimatum game</p><h1>What did people offer?</h1>
-    <div class="actions scope" role="group" aria-label="Rounds shown"><button class="button secondary" data-scope="round" aria-pressed="true">Round ${round}</button>
-    ${round > 1 ? '<button class="button secondary" data-scope="all" aria-pressed="false">All rounds</button>' : ''}</div><div id="results"></div>
+  if (!game.complete) return showBreak(game, 'Ultimatum game', 'Round');
+  screen(`ultimatum/results/${round}/${revealed}`, `<p class="label">Ultimatum game · ${plural(round, 'round')}</p><h1>What did people offer?</h1>
+    ${round > 1 ? `<div class="actions" role="group" aria-label="Rounds shown"><button class="button secondary" data-scope="all" aria-pressed="true">All rounds</button>
+    ${game.rounds.map((_, i) => `<button class="button secondary" data-scope="${i}" aria-pressed="false">${i + 1}</button>`).join('')}</div>` : ''}<div id="results"></div>
     ${revealed ? `<p class="prediction"><b>If players only cared about money:</b> responders would accept any offer above $0, so proposers would offer ${money(step)} or less.</p>` : ''}
-    ${status}<div class="actions">${actionButton('begin', `Start round ${round + 1}`)}${revealed ? '' : actionButton('reveal', 'Show the prediction', 'secondary')}
-    ${downloadButton}${actionButton('finish', 'Finish game', 'secondary')}</div>`, (app) => {
-    const draw = (all) => {
-      const { done, average: mean, rejected } = offerStats(all ? game.rounds.flat() : game.rounds.at(-1));
+    ${resultActions(game, 'round')}`, (app) => {
+    const draw = (pairs) => {
+      const { done, average: mean, rejected } = offerStats(pairs);
       app.querySelector('#results').innerHTML = done.length
         ? `${tiles([['Average offer', money(mean)], ['Share of the pot', percent(mean / pot)], ['Rejected', percent(rejected)], ['Pairs', done.length]])}
           ${legend([['accepted', 'Accepted'], ['rejected', 'Rejected']])}${offersChart(done, game)}
@@ -169,15 +181,15 @@ function showUltimatum(game) {
             const stats = offerStats(pairs);
             return [i + 1, stats.done.length, money(stats.average), percent(stats.rejected)];
           }))}`
-        : '<p>No pairs of players finished this round.</p>';
+        : '<p>No pairs of players finished.</p>';
     };
     for (const button of app.querySelectorAll('[data-scope]')) {
       button.addEventListener('click', () => {
         for (const other of app.querySelectorAll('[data-scope]')) other.setAttribute('aria-pressed', other === button);
-        draw(button.dataset.scope === 'all');
+        draw(button.dataset.scope === 'all' ? game.rounds.flat() : game.rounds[button.dataset.scope]);
       });
     }
-    draw(false);
+    draw(game.rounds.flat());
   });
 }
 
@@ -193,17 +205,18 @@ function showAuction(game) {
       ${status}<div class="actions">${actionButton('begin', 'Open the market')}${actionButton('finish', 'Back', 'secondary')}</div>`);
   }
   if (phase === 'playing') {
-    screen(`auction/playing/${round}`, `<div class="market-head"><div><p class="label">Double auction · Period ${round}</p><h1>The market is open</h1></div><b class="clock" data-fill="clock"></b></div>
+    screen(`auction/playing/${round}`, `<div class="market-head"><div><p class="label">Double auction · Period ${round} of ${game.planned}</p><h1>The market is open</h1></div><b class="clock" data-fill="clock"></b></div>
       ${tiles([['Best bid', '<span data-fill="bid"></span>'], ['Best ask', '<span data-fill="ask"></span>'], ['Trades', '<span data-fill="trades"></span>'], ['Buyers and sellers', '<span data-fill="sides"></span>']])}
       <div id="chart"></div>${status}<div class="actions">${actionButton('end', 'End period now', 'secondary')}</div>`);
     fill({ bid: money(game.bid), ask: money(game.ask), trades: periods.at(-1).trades.length, sides: `${game.buyers} and ${game.sellers}` });
     document.querySelector('#chart').innerHTML = tradesChart(game);
     return undefined;
   }
+  if (!game.complete) return showBreak(game, 'Double auction', 'Period');
   const period = periods.at(-1);
   const { prediction } = period;
-  screen(`auction/results/${round}/${revealed}`, `<p class="label">Double auction · Period ${round}</p><h1>Where did prices settle?</h1>
-    ${tiles([
+  screen(`auction/results/${round}/${revealed}`, `<p class="label">Double auction · ${plural(round, 'period')}</p><h1>Where did prices settle?</h1>
+    ${round > 1 ? `<h2>Period ${round}</h2>` : ''}${tiles([
       ['Average price', money(period.average)], ...(revealed ? [['Predicted price', prediction.quantity ? predictedPrice(prediction) : 'No trade']] : []),
       ['Trades', period.trades.length], ...(revealed ? [['Predicted trades', prediction.quantity], ['Gains captured', percent(period.efficiency)]] : []),
     ])}
@@ -214,8 +227,7 @@ function showAuction(game) {
       i + 1, p.trades.length, money(p.average),
       ...(revealed ? [p.prediction.quantity, p.prediction.quantity ? predictedPrice(p.prediction) : '–', percent(p.efficiency)] : []),
     ]))}
-    ${status}<div class="actions">${actionButton('begin', `Start period ${round + 1}`)}${revealed ? '' : actionButton('reveal', 'Show the prediction', 'secondary')}
-    ${downloadButton}${actionButton('finish', 'Finish game', 'secondary')}</div>`);
+    ${resultActions(game, 'period')}`);
 }
 
 // ---------- Data download ----------

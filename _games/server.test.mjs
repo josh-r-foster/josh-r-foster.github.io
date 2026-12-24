@@ -10,8 +10,8 @@ import { RequestError } from './util.mjs';
 const origin = 'https://josh-r-foster.github.io';
 const newToken = () => randomBytes(24).toString('base64url');
 
-async function startServer(t, store = memoryStore()) {
-  const rooms = createRooms({ store });
+async function startServer(t, store = memoryStore(), now = Date.now) {
+  const rooms = createRooms({ store, now });
   const server = createGameServer({
     rooms, origin,
     async authorize(request) {
@@ -110,7 +110,7 @@ test('a room survives a restart in the middle of a round', async (t) => {
   const { data: { code } } = await before.call('/rooms', { token: 'organizer' });
   const tokens = [newToken(), newToken()];
   for (const token of tokens) await before.call(`/rooms/${code}/join`, { body: { token } });
-  await before.host(code, { type: 'choose', game: 'ultimatum', pot: 10 });
+  await before.host(code, { type: 'choose', game: 'ultimatum', pot: 10, rounds: 1 });
   await before.host(code, { type: 'begin' });
   await before.rooms.flush();
 
@@ -120,6 +120,41 @@ test('a room survives a restart in the middle of a round', async (t) => {
   const seat = proposer === -1 ? await Promise.race(players.map((p, i) => p.until((v) => v.game.state === 'offer').then(() => i))) : proposer;
   assert.equal((await after.call(`/rooms/${code}/play`, { token: tokens[seat], body: { type: 'offer', amount: 4, round: 1 } })).status, 200);
   await players[1 - seat].until((view) => view.game.state === 'respond' && view.game.offer === 4);
+});
+
+test('rounds start by themselves after a pause, until the last one or the host holds them', async (t) => {
+  let skipped = 0;
+  const { call, follow, host } = await startServer(t, memoryStore(), () => Date.now() + skipped);
+  const { data: { code } } = await call('/rooms', { token: 'organizer' });
+  const screen = await follow(`/rooms/${code}/host`, 'organizer');
+  const at = (phase, round) => screen.until((view) => view.game?.phase === phase && view.game.round === round);
+  await host(code, { type: 'add-bots', count: 4 });
+  assert.equal((await host(code, { type: 'choose', game: 'auction', seconds: 60, rounds: 0 })).status, 400);
+  await host(code, { type: 'choose', game: 'auction', seconds: 60, rounds: 3 });
+  await host(code, { type: 'begin' });
+  await at('playing', 1);
+  skipped += 60_000; // the period runs out
+  const { game } = await at('results', 1);
+  assert.ok(game.nextIn > 8_000 && game.nextIn <= 10_000 && game.planned === 3);
+  assert.deepEqual(game.periods, [], 'results wait for the last period');
+  assert.equal((await host(code, { type: 'reveal' })).status, 409);
+  skipped += 10_000;
+  await at('playing', 2);
+  await host(code, { type: 'end' });
+  await at('results', 2);
+  await host(code, { type: 'hold' });
+  await screen.until((view) => view.game.nextIn === null);
+  skipped += 30_000;
+  await new Promise((resolve) => { setTimeout(resolve, 800); });
+  assert.equal(screen.view.game.phase, 'results', 'held');
+  await host(code, { type: 'begin' });
+  await at('playing', 3);
+  await host(code, { type: 'end' });
+  const { game: last } = await at('results', 3);
+  assert.equal(last.nextIn, null, 'the last period starts nothing');
+  assert.equal(last.periods.length, 3);
+  await host(code, { type: 'begin' });
+  assert.equal((await at('playing', 4)).game.planned, 4, 'the host can add one');
 });
 
 test('70 phones play both games at once', { timeout: 60_000 }, async (t) => {
@@ -135,21 +170,19 @@ test('70 phones play both games at once', { timeout: 60_000 }, async (t) => {
   }));
   await screen.until((view) => view.players.filter((p) => p.online).length === 70);
 
-  await host(code, { type: 'choose', game: 'ultimatum', pot: 10 });
+  await host(code, { type: 'choose', game: 'ultimatum', pot: 10, rounds: 1 });
   await host(code, { type: 'begin' });
   await Promise.all(phones.map(async (phone, i) => {
     const { game } = await phone.until((v) => ['offer', 'respond'].includes(v.game?.state));
     const answer = game.state === 'offer' ? { type: 'offer', amount: i % 6 } : { type: 'respond', accept: game.offer >= 2 };
     assert.equal((await phone.act({ ...answer, round: 1 })).status, 200);
   }));
-  await screen.until((view) => view.game.done === 35);
-  await host(code, { type: 'end' });
   const { game: results } = await screen.until((view) => view.game.phase === 'results');
   assert.equal(results.rounds[0].length, 35);
   assert.ok(results.rounds[0].every((pair) => pair.accepted === pair.offer >= 2));
   await host(code, { type: 'finish' });
 
-  await host(code, { type: 'choose', game: 'auction', seconds: 60 });
+  await host(code, { type: 'choose', game: 'auction', seconds: 60, rounds: 1 });
   await host(code, { type: 'begin' });
   const delays = [];
   // Everyone quotes their own limit for each unit in turn, so the units that can trade do.

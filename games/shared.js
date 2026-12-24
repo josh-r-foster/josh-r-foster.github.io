@@ -100,6 +100,12 @@ export function fill(values) {
   }
 }
 
+// What happens after a round's results: the next round is counting down, held by the host, or was the last.
+export function upNext({ phase, complete, nextIn }) {
+  if (phase !== 'results') return '';
+  return complete ? 'last' : nextIn !== null ? 'counting' : 'held';
+}
+
 export function setClock(remaining) {
   deadline = remaining === undefined ? null : performance.now() + remaining;
   showClock();

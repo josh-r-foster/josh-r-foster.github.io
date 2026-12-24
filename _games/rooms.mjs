@@ -13,6 +13,8 @@ const tickLength = 500;
 const sendDelay = 100; // gathers a burst of changes into one update
 const saveDelay = 1500;
 const presenceGrace = 30_000; // a phone that locked this recently still counts as present
+const pauseLength = 10_000; // between one round's results and the next round
+const maxRounds = 20;
 const idleLimit = 10 * 60 * 1000;
 const colors = ['Amber', 'Azure', 'Coral', 'Crimson', 'Golden', 'Indigo', 'Jade', 'Lilac', 'Olive', 'Scarlet', 'Silver', 'Teal'];
 const animals = ['Badger', 'Beaver', 'Falcon', 'Fox', 'Heron', 'Loon', 'Lynx', 'Marten', 'Moose', 'Otter', 'Owl', 'Wolf'];
@@ -34,6 +36,8 @@ class Room {
 
   get game() { return this.state.game; }
   get rules() { return games[this.game.type]; }
+  get round() { return (this.game.rounds ?? this.game.periods).length; }
+  get complete() { return this.game?.phase === 'results' && this.round >= this.game.planned; }
   get players() { return Object.values(this.state.players).filter((player) => !player.removed); }
 
   context() {
@@ -44,21 +48,37 @@ class Room {
     };
   }
 
-  // Runs the clock and the simulated players while a round is on.
+  // Runs the clock and the simulated players while a round is on, and starts the next round after the pause.
   schedule() {
-    const running = this.game?.phase === 'playing' && !this.closed;
+    const running = (this.game?.phase === 'playing' || this.game?.nextAt) && !this.closed;
     if (!running) {
       clearInterval(this.timer);
       this.timer = undefined;
     } else if (!this.timer) {
       this.timer = setInterval(() => {
-        if (this.rules.tick(this.game, this.context())) this.changed();
+        if (this.game.phase === 'playing') {
+          if (this.rules.tick(this.game, this.context())) this.changed();
+        } else if (this.now() >= this.game.nextAt && this.present().length > 1) {
+          // Just after a restart nobody has reconnected yet, so the round waits for them.
+          this.begin();
+          this.changed({ urgent: true });
+        }
       }, tickLength);
       this.timer.unref(); // the open connections keep the server running, not the clock
     }
   }
 
+  begin() {
+    this.rules.begin(this.game, this.present(), this.context());
+    this.game.planned = Math.max(this.game.planned, this.round);
+    delete this.game.nextAt;
+  }
+
+  // nextAt is missing until a round's results are first shown, then a time, or null when the host decides.
   changed({ urgent = false } = {}) {
+    if (this.game?.phase === 'results' && this.game.nextAt === undefined) {
+      this.game.nextAt = this.complete ? null : this.now() + pauseLength;
+    }
     this.schedule();
     this.unsaved = true;
     this.lastUsed = this.now();
@@ -109,16 +129,21 @@ class Room {
   view(id) {
     const { code, players } = this.state;
     const context = this.context();
+    const complete = this.complete;
+    const pacing = this.game && {
+      complete,
+      planned: this.game.planned, nextIn: this.game.nextAt ? Math.max(0, this.game.nextAt - this.now()) : null,
+    };
     if (id === 'host') {
       const online = new Set([...this.streams].map((stream) => stream.id));
       return {
         code,
         players: this.players.map((p) => ({ id: p.id, name: p.name, bot: p.bot, online: p.bot || online.has(p.id) })),
-        game: this.game && this.rules.hostView(this.game, context),
-        previous: this.state.previous && games[this.state.previous.type].hostView(this.state.previous, context),
+        game: this.game && { ...this.rules.hostView(this.game, { ...context, complete }), ...pacing },
+        previous: this.state.previous && games[this.state.previous.type].hostView(this.state.previous, { ...context, complete: true }),
       };
     }
-    return { code, name: players[id].name, game: this.game && this.rules.playerView(this.game, id, context) };
+    return { code, name: players[id].name, game: this.game && { ...this.rules.playerView(this.game, id, context), ...pacing } };
   }
 
   present() {
@@ -211,18 +236,30 @@ class Room {
       case 'choose':
         this.requirePhase('lobby');
         if (!Object.hasOwn(games, body.game)) throw new RequestError(400, 'Choose a game.');
-        this.state.game = games[body.game].create(body, context);
+        if (!Number.isInteger(body.rounds) || body.rounds < 1 || body.rounds > maxRounds) {
+          throw new RequestError(400, `Choose 1 to ${maxRounds} rounds.`);
+        }
+        this.state.game = { ...games[body.game].create(body), planned: body.rounds };
         break;
       case 'begin':
         this.requirePhase('intro', 'results');
-        this.rules.begin(this.game, this.present(), context);
+        this.begin();
+        break;
+      case 'hold':
+        this.requirePhase('results');
+        this.game.nextAt = null;
         break;
       case 'end':
         this.requirePhase('playing');
         this.rules.end(this.game, context);
         break;
-      case 'reveal':
+      case 'stop': // skips the remaining rounds and shows the results
         this.requirePhase('results');
+        this.game.planned = this.round;
+        this.game.nextAt = null;
+        break;
+      case 'reveal':
+        if (!this.complete) throw new RequestError(409, 'The prediction is shown with the results.');
         this.game.revealed = true;
         break;
       case 'finish':
@@ -263,6 +300,7 @@ export function createRooms({ store, now = Date.now, random = Math.random }) {
     for (const slot of ['game', 'previous']) {
       if (saved.state[slot]?.type === 'auction' && !saved.state[slot].units) saved.state[slot] = null;
     }
+    if (saved.state.game) saved.state.game.planned ??= 0; // saved before games had a set number of rounds
     return open(saved.state, saved.revision);
   }
 

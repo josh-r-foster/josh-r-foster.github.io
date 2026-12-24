@@ -76,7 +76,7 @@ export function tradesChart({ periods, seconds }) {
     const band = prediction?.quantity ? `<rect class="band" x="${left}" y="${y(prediction.high)}" width="${panel}" height="${y(prediction.low) - y(prediction.high)}"/>
       <line class="reference" x1="${left}" x2="${left + panel}" y1="${(y(prediction.high) + y(prediction.low)) / 2}" y2="${(y(prediction.high) + y(prediction.low)) / 2}"/>` : '';
     return `${i ? `<line class="divider" x1="${left}" x2="${left}" y1="${edge.top}" y2="${bottom}"/>` : ''}${band}
-      <text x="${left + panel / 2}" y="${bottom + 22}" text-anchor="middle">${periods.length > 8 ? i + 1 : `Period ${i + 1}`}</text>
+      <text x="${left + panel / 2}" y="${bottom + 22}" text-anchor="middle">${periods.length > 8 ? period.number : `Period ${period.number}`}</text>
       ${points.length ? `<polyline class="trades" points="${points.map((point) => point.join()).join(' ')}"/>` : ''}
       ${points.map(([cx, cy], j) => `<circle class="trade" cx="${cx}" cy="${cy}" r="${radius}" data-tip="Trade ${j + 1}: ${money(period.trades[j].price)} after ${Math.round(period.trades[j].at / 1000)} s"/>`).join('')}`;
   }).join('');

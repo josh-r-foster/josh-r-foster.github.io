@@ -1,4 +1,4 @@
-import { api, escapeHtml, fill, follow, money, mount, setClock, submit } from './shared.js';
+import { api, escapeHtml, fill, follow, money, mount, setClock, submit, upNext } from './shared.js';
 
 const code = location.hash.slice(1).toUpperCase();
 const storageKey = `classroom-games:${code}`;
@@ -66,7 +66,7 @@ const footer = ({ name, game }) => `<footer class="player-bar"><span>${escapeHtm
 
 function show(view) {
   const { game } = view;
-  setClock(game?.remaining);
+  setClock();
   if (!game) {
     return mount('lobby', `<section class="phone"><p class="label">You're in</p><h1>${escapeHtml(view.name)}</h1>
       <p>Keep this page open and watch the screen at the front.</p></section>`);
@@ -77,21 +77,27 @@ function show(view) {
 
 function screen(view, content, setup) {
   const { type, phase, round, state } = view.game;
-  mount([type, phase, round, state].join('/'), `<section class="phone">${content}</section>${footer(view)}`, setup);
+  const next = upNext(view.game);
+  const noun = type === 'auction' ? 'period' : 'round';
+  const notice = {
+    counting: `Next ${noun} in <b data-fill="clock"></b>`, held: `Waiting for the next ${noun} to start.`, last: `That was the last ${noun}.`,
+  }[next];
+  mount([type, phase, round, state, next].join('/'), `<section class="phone">${content}${notice ? `<p class="note">${notice}</p>` : ''}</section>${footer(view)}`, setup);
   fill({ total: money(view.game.total) });
+  setClock(view.game.remaining ?? view.game.nextIn ?? undefined);
 }
 
 function showUltimatum(view) {
   const { game } = view;
   const { pot, step, round, offer, simulated } = game;
-  const label = `<p class="label">Ultimatum game · Round ${round}</p>`;
+  const label = `<p class="label">Ultimatum game · Round ${round} of ${game.planned}</p>`;
   const partner = simulated ? 'a simulated player' : 'someone in the room';
   if (game.phase === 'intro') {
     return screen(view, `<p class="label">Ultimatum game</p><h1>Split ${money(pot)}</h1>
       <ol class="rules"><li>You'll be paired with someone at random.</li>
       <li>One of you offers the other part of ${money(pot)}.</li>
       <li>If the offer is accepted, you both get paid. If it's rejected, you both get nothing.</li></ol>
-      <p>Waiting for the first round to start.</p>`);
+      <p>There ${game.planned === 1 ? 'is 1 round' : `are ${game.planned} rounds`}. Waiting for the first to start.</p>`);
   }
   switch (game.state) {
     case 'waiting':
@@ -162,13 +168,13 @@ function showAuction(view) {
   const { game } = view;
   const { round, side, units, traded, profit } = game;
   const buying = side === 'buyer';
-  const label = `<p class="label">Double auction · Period ${round}</p>`;
+  const label = `<p class="label">Double auction · Period ${round} of ${game.planned}</p>`;
   if (game.phase === 'intro') {
     return screen(view, `<p class="label">Double auction</p><h1>Buy low or sell high</h1>
       <ol class="rules"><li>You'll be a buyer or a seller, with three units to trade each period, one at a time.</li>
       <li>Buyers earn what a unit is worth to them minus the price. Sellers earn the price minus what the unit costs them.</li>
       <li>Name your own price, or take the best price on offer. You don't have to trade every unit.</li></ol>
-      <p>Waiting for the market to open.</p>`);
+      <p>There ${game.planned === 1 ? 'is 1 period' : `are ${game.planned} periods`}. Waiting for the market to open.</p>`);
   }
   const list = `<ol class="units ${side}" id="units">${game.state === 'waiting' ? '' : unitList(game, buying)}</ol>`;
   switch (game.state) {
@@ -208,7 +214,6 @@ function showAuction(view) {
       });
     });
   });
-  setClock(game.remaining);
   const form = document.querySelector('.phone form');
   if (form.dataset.unit !== String(unit)) {
     if (form.dataset.unit) { // a price typed for the last unit could lose money on this one
