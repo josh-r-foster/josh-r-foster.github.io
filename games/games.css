@@ -70,6 +70,20 @@ label { font-weight: 600; }
 .book div + div { border-left: 1px solid var(--rule); }
 .book dt { font-size: 15px; color: var(--ink-soft); }
 .book dd { font-size: 24px; line-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.trade-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.price-row.two { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.price-row.two .button { min-width: 72px; padding: 8px 12px; }
+.number-input { width: 100%; font: 600 40px/48px var(--font-mono); text-align: center; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.facts div { padding: 10px 4px; background: var(--surface-alt); }
+.facts dt { font-size: 14px; line-height: 20px; color: var(--ink-soft); }
+.facts dd { font-size: 28px; line-height: 36px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.price-chart svg { display: block; width: 100%; height: auto; margin: 6px 0; }
+.price-chart polyline { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0.4; }
+.price-chart circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.price-chart .own { fill: var(--accent); }
+.price-chart .range { display: flex; justify-content: space-between; }
+.price-chart i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--accent); }
 .player-bar { display: flex; justify-content: space-between; gap: 16px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--accent); color: var(--on-accent); }
 
 /* ---------- Instructor screen ---------- */
@@ -108,6 +122,8 @@ summary { cursor: pointer; color: var(--accent); }
 #results { display: grid; gap: 20px; }
 .next { font-size: 32px; line-height: 44px; }
 .next b { font-family: var(--font-mono); }
+.ranking { display: flex; flex-wrap: wrap; gap: 8px 40px; padding-left: 1.3em; font-size: 20px; line-height: 30px; }
+.ranking li { padding-right: 16px; }
 .prediction { padding: 16px 20px; border-left: 4px solid var(--accent); background: var(--surface-alt); font-size: 20px; line-height: 30px; }
 .scroll { overflow-x: auto; }
 table { margin-top: 12px; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
@@ -135,6 +151,8 @@ dialog form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .chart .trade { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .chart .band { fill: rgb(99 102 106 / 0.14); }
 .chart .reference { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart .target, .chart .value { stroke: var(--orange); stroke-width: 3; }
+.chart .bound { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 4; }
 .chart .demand, .chart .supply { fill: none; stroke: var(--teal); stroke-width: 3; }
 .chart .supply { stroke: var(--orange); }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 24px; list-style: none; font-size: 16px; }
@@ -144,6 +162,8 @@ dialog form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .legend .trade { border-radius: 50%; background: var(--accent); }
 .legend .demand, .legend .supply { width: 22px; height: 3px; }
 .legend .supply { background: var(--orange); }
+.legend .value, .legend .target { width: 22px; height: 3px; background: var(--orange); }
+.legend .bound { width: 22px; height: 0; border-top: 2px dotted var(--ink-soft); background: none; }
 .legend .reference { width: 22px; height: 0; border-top: 2px dashed var(--ink-soft); background: none; }
 .tip { position: fixed; z-index: 10; padding: 6px 10px; background: var(--ink); color: var(--surface); font-size: 15px; line-height: 22px; pointer-events: none; }
 

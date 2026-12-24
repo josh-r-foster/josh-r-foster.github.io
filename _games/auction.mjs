@@ -2,7 +2,7 @@
 // first. Each seller can sell three and has a private cost for each, lowest first. Units trade in that order.
 // Values and costs stay the same from period to period, so the class can watch prices settle. A trade happens at
 // the price of the order that was waiting.
-import { mean, RequestError, shuffle } from './util.mjs';
+import { bestOrder, mean, RequestError, shuffle } from './util.mjs';
 
 const units = 3;
 const lengths = [60, 120, 180, 240, 300];
@@ -21,11 +21,11 @@ export function create({ seconds }) {
 }
 
 // A trader's place, from 0 to 1, sets where their units fall on the demand or supply line. Everyone gets one unit
-// from each third of the line, so everyone has a unit worth trading and one that probably isn't. The lines cross
-// partway through the middle third, so some second units trade and others don't.
+// from each third of the line. The lines cross 87% of the way along, as in MobLab's default market: most units should
+// trade, buyers and sellers gain about the same, and only the last few units aren't worth trading.
 const limitsFor = (center, side, place) => Array.from({ length: units }, (_, unit) => {
   const share = (unit + place) / units;
-  return Math.round(side === 'buyer' ? center + 45 - 80 * share : center - 30 + 55 * share);
+  return Math.round(side === 'buyer' ? center + 45 - 52 * share : center - 40 + 46 * share);
 });
 
 const startingRoles = (center, buyers, sellers) => [
@@ -36,7 +36,7 @@ const startingRoles = (center, buyers, sellers) => [
 // Moves the market along the price scale to somewhere the class can't guess: the predicted prices avoid multiples
 // of 5, or at least of 10 when a small class makes the predicted range wide.
 function chooseCenter(buyers, sellers, random) {
-  const centers = shuffle(Array.from({ length: 39 }, (_, i) => 41 + i), random);
+  const centers = shuffle(Array.from({ length: 35 }, (_, i) => 50 + i), random);
   const avoids = (multiple) => (center) => {
     const { low, high } = predict(startingRoles(center, buyers, sellers));
     return Math.floor(high / multiple) === Math.floor((low - 1) / multiple);
@@ -84,14 +84,9 @@ export function leave(game, id) {
   if (!tradesOf(period, id).length) period.active = period.active.filter((other) => other !== id);
 }
 
-// Best price first, and the earliest order first among equal prices.
-function best(period, side) {
-  const direction = side === 'buyer' ? -1 : 1;
-  const [top] = Object.entries(period[side]).sort(([, a], [, b]) => direction * (a.price - b.price) || a.sequence - b.sequence);
-  return top ? { id: top[0], ...top[1] } : null;
-}
+const best = (period, side) => bestOrder(period[side], side === 'buyer' ? -1 : 1);
 
-function order(game, id, price, takeOnly, now) {
+function order(game, id, price, { takeOnly = false, lossAccepted = false, now }) {
   const period = current(game);
   const { side } = game.roles[id];
   const limit = nextLimit(game, id);
@@ -99,8 +94,9 @@ function order(game, id, price, takeOnly, now) {
   if (!Number.isInteger(price) || price < 1 || price > maxPrice) {
     throw new RequestError(400, `Enter a whole-dollar price from $1 to $${maxPrice}.`);
   }
-  if (buying ? price > limit : price < limit) {
-    throw new RequestError(400, buying ? `You'd lose money paying more than $${limit} for this unit.` : `You'd lose money selling this unit for less than $${limit}.`);
+  // Traders may take a loss, but the phone asks them to confirm it first.
+  if (!lossAccepted && (buying ? price > limit : price < limit)) {
+    throw new RequestError(400, `This unit ${buying ? 'is worth' : 'costs you'} $${limit}, so you'd lose money at $${price}.`);
   }
   const match = best(period, buying ? 'seller' : 'buyer');
   const crosses = match && (buying ? price >= match.price : price <= match.price);
@@ -128,8 +124,9 @@ export function act(game, id, body, { now }) {
   // An order can trade while its owner is typing the next one, which would then apply to the wrong unit.
   if (body.unit !== tradesOf(period, id).length + 1) throw new RequestError(409, 'You just traded. Check your next unit first.');
   if (body.type === 'cancel') delete period[game.roles[id].side][id];
-  else if (body.type === 'order' || body.type === 'take') order(game, id, body.price, body.type === 'take', now);
-  else throw new RequestError(400, 'Choose a price.');
+  else if (body.type === 'order' || body.type === 'take') {
+    order(game, id, body.price, { takeOnly: body.type === 'take', lossAccepted: body.loss === true, now });
+  } else throw new RequestError(400, 'Choose a price.');
 }
 
 export function tick(game, { random, now, isBot }) {
@@ -145,7 +142,7 @@ export function tick(game, { random, now, isBot }) {
     const { side } = game.roles[id];
     const limit = nextLimit(game, id);
     const margin = Math.floor(random() * botPriceSpread);
-    order(game, id, side === 'buyer' ? Math.max(1, limit - margin) : Math.min(maxPrice, limit + margin), false, now);
+    order(game, id, side === 'buyer' ? Math.max(1, limit - margin) : Math.min(maxPrice, limit + margin), { now });
     changed = true;
   }
   return changed;
@@ -203,7 +200,8 @@ export function playerView(game, id, { now }) {
     Object.assign(view, {
       remaining: Math.max(0, period.endsAt - now),
       bid: best(period, 'buyer')?.price ?? null, ask: best(period, 'seller')?.price ?? null,
-      mine: period[side][id]?.price ?? null, recent: period.trades.slice(-5).map((t) => t.price).reverse(),
+      mine: period[side][id]?.price ?? null, prices: period.trades.map((t) => t.price),
+      own: period.trades.flatMap((t, i) => (t.buyer === id || t.seller === id ? [i] : [])),
     });
   }
   return view;

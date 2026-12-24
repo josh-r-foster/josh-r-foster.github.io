@@ -12,6 +12,7 @@ export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (characte
 })[character]);
 export const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 export const money = (value) => (value === null ? '–' : `$${Number.isInteger(value) ? value : value.toFixed(2)}`);
+export const cents = (value) => (value === null ? '–' : `$${value.toFixed(2)}`);
 export const wait = (time) => new Promise((resolve) => { setTimeout(resolve, time); });
 
 async function open(path, { method = 'GET', body, token, signal } = {}) {
@@ -98,6 +99,19 @@ export function fill(values) {
       if (element.textContent !== String(value)) element.textContent = value;
     }
   }
+}
+
+// A phone-sized chart of this period's trades in order, with the player's own filled in.
+export function priceChart(prices, own, format = money) {
+  if (!prices.length) return '<p class="note">No trades yet this period.</p>';
+  const [low, high] = [Math.min(...prices), Math.max(...prices)];
+  const x = (i) => (prices.length === 1 ? 150 : 8 + (i / (prices.length - 1)) * 284);
+  const y = (price) => (high === low ? 40 : 72 - ((price - low) / (high - low)) * 64);
+  const points = prices.map((price, i) => `${x(i).toFixed(1)},${y(price).toFixed(1)}`);
+  const dots = prices.map((price, i) => `<circle class="${own.includes(i) ? 'own' : ''}" cx="${x(i).toFixed(1)}" cy="${y(price).toFixed(1)}" r="${own.includes(i) ? 5 : 3.5}"/>`);
+  return `<p class="note">${plural(prices.length, 'trade')}, the last at <b>${format(prices.at(-1))}</b></p>
+    <svg viewBox="0 0 300 80" role="img" aria-label="Trades this period from ${format(low)} to ${format(high)}"><polyline points="${points.join(' ')}"/>${dots.join('')}</svg>
+    <p class="note range"><span>${low === high ? `All at ${format(low)}` : `Low ${format(low)}, high ${format(high)}`}</span>${own.length ? '<span><i></i>Your trades</span>' : ''}</p>`;
 }
 
 // What happens after a round's results: the next round is counting down, held by the host, or was the last.

@@ -157,7 +157,7 @@ test('rounds start by themselves after a pause, until the last one or the host h
   assert.equal((await at('playing', 4)).game.planned, 4, 'the host can add one');
 });
 
-test('70 phones play both games at once', { timeout: 60_000 }, async (t) => {
+test('70 phones play all four games at once', { timeout: 60_000 }, async (t) => {
   const { call, follow, host } = await startServer(t);
   const { data: { code } } = await call('/rooms', { token: 'organizer' });
   const screen = await follow(`/rooms/${code}/host`, 'organizer');
@@ -204,6 +204,28 @@ test('70 phones play both games at once', { timeout: 60_000 }, async (t) => {
   assert.equal(market.buyers + market.sellers, 70);
   assert.ok(period.trades.length > 35, `${period.trades.length} trades`);
   assert.ok(period.trades.every((trade) => trade.value >= trade.price && trade.price >= trade.cost));
+  await host(code, { type: 'finish' });
+
+  await host(code, { type: 'choose', game: 'guess', fraction: '2/3', rounds: 1 });
+  await host(code, { type: 'begin' });
+  await Promise.all(phones.map(async (phone, i) => {
+    await phone.until((v) => v.game?.state === 'guess');
+    assert.equal((await phone.act({ type: 'guess', number: i, round: 1 })).status, 200);
+  }));
+  const { game: guesses } = await screen.until((view) => view.game?.type === 'guess' && view.game.phase === 'results');
+  assert.equal(guesses.rounds[0].average, 34.5);
+  assert.deepEqual(guesses.rounds[0].guesses.filter((g) => g.won).map((g) => g.number), [23]);
+  await host(code, { type: 'finish' });
+
+  await host(code, { type: 'choose', game: 'stock', seconds: 50, rounds: 1 });
+  await host(code, { type: 'begin' });
+  await Promise.all(phones.map(async (phone, i) => {
+    await phone.until((v) => v.game?.type === 'stock' && v.game.state === 'trading');
+    assert.equal((await phone.act({ type: i % 2 ? 'bid' : 'ask', price: 70, round: 1 })).status, 200);
+  }));
+  await host(code, { type: 'end' });
+  const { game: shares } = await screen.until((view) => view.game?.type === 'stock' && view.game.phase === 'results');
+  assert.equal(shares.periods[0].trades.length, 35);
   t.diagnostic(`slowest phone saw its order after ${Math.round(Math.max(...delays))} ms`);
   t.diagnostic(`data per phone: ${Math.round(phones[0].bytes / 1024)} KB`);
 });
