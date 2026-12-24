@@ -92,8 +92,8 @@ function showLobby({ players, previous }) {
     <form data-game="ultimatum"><h3>Ultimatum game</h3><p>One player offers part of a pot. The other accepts it or leaves them both with nothing.</p>
       <label>Pot <select name="pot"><option value="10">$10</option><option value="20">$20</option><option value="100">$100</option></select></label>
       <button class="button">Choose</button></form>
-    <form data-game="auction"><h3>Double auction</h3><p>Buyers and sellers with private values trade, and prices settle over a few periods.</p>
-      <label>Each period <select name="seconds"><option value="60">1 minute</option><option value="90">1½ minutes</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option></select></label>
+    <form data-game="auction"><h3>Double auction</h3><p>Buyers and sellers trade three units each, and prices settle over a few periods.</p>
+      <label>Each period <select name="seconds"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180" selected>3 minutes</option><option value="240">4 minutes</option><option value="300">5 minutes</option></select></label>
       <button class="button">Choose</button></form></div>
     ${status}${previous ? `<p>Results from the last game are kept until the next one ends. ${downloadButton}</p>` : ''}
     <details ${bots ? 'open' : ''}><summary>Try it without a class</summary><form id="bots"><label>Simulated players <input name="count" type="number" min="1" max="70" value="20" required></label>
@@ -187,9 +187,9 @@ function showAuction(game) {
   const { phase, round, periods, revealed } = game;
   if (phase === 'intro') {
     return screen('auction/intro', `<h1>Double auction</h1><ol class="rules">
-      <li>Your phone makes you a buyer or a seller of one item.</li>
-      <li>Buyers earn what the item is worth to them minus the price. Sellers earn the price minus their cost.</li>
-      <li>Name a price, or take the best price on offer. You can trade once per period.</li><li>Keep your value or cost to yourself.</li></ol>
+      <li>Your phone makes you a buyer or a seller, with three units to trade each period, one at a time.</li>
+      <li>Buyers earn what a unit is worth to them minus the price. Sellers earn the price minus what the unit costs them.</li>
+      <li>Name a price, or take the best price on offer. You don't have to trade every unit.</li><li>Keep your values or costs to yourself.</li></ol>
       ${status}<div class="actions">${actionButton('begin', 'Open the market')}${actionButton('finish', 'Back', 'secondary')}</div>`);
   }
   if (phase === 'playing') {

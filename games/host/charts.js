@@ -67,6 +67,7 @@ export function tradesChart({ periods, seconds }) {
   const prices = periods.flatMap((p) => [...p.trades.map((t) => t.price), ...(p.prediction?.quantity ? [p.prediction.low, p.prediction.high] : [])]);
   const { low, high, y } = priceScale(prices.length ? prices : [30, 80]);
   const panel = plotWidth / periods.length;
+  const radius = periods.flatMap((p) => p.trades).length > 60 ? 4 : 6;
   const panels = periods.map((period, i) => {
     const left = edge.left + panel * i;
     const x = (at) => left + 14 + (at / (seconds * 1000)) * (panel - 28);
@@ -77,7 +78,7 @@ export function tradesChart({ periods, seconds }) {
     return `${i ? `<line class="divider" x1="${left}" x2="${left}" y1="${edge.top}" y2="${bottom}"/>` : ''}${band}
       <text x="${left + panel / 2}" y="${bottom + 22}" text-anchor="middle">${periods.length > 8 ? i + 1 : `Period ${i + 1}`}</text>
       ${points.length ? `<polyline class="trades" points="${points.map((point) => point.join()).join(' ')}"/>` : ''}
-      ${points.map(([cx, cy], j) => `<circle class="trade" cx="${cx}" cy="${cy}" r="6" data-tip="Trade ${j + 1}: ${money(period.trades[j].price)} after ${Math.round(period.trades[j].at / 1000)} s"/>`).join('')}`;
+      ${points.map(([cx, cy], j) => `<circle class="trade" cx="${cx}" cy="${cy}" r="${radius}" data-tip="Trade ${j + 1}: ${money(period.trades[j].price)} after ${Math.round(period.trades[j].at / 1000)} s"/>`).join('')}`;
   }).join('');
   return svg(`Price of every trade over ${plural(periods.length, 'period')}`,
     `${yAxis(ticks(low, high, 5), y, money)}${panels}<line class="axis" x1="${edge.left}" x2="${width - edge.right}" y1="${bottom}" y2="${bottom}"/>${yTitle('Price')}`);

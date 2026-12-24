@@ -259,6 +259,10 @@ export function createRooms({ store, now = Date.now, random = Math.random }) {
     if (!saved || saved.state.createdAt + lifetime < now()) {
       throw new RequestError(404, `There's no room with the code ${code}. Check the code on the screen.`);
     }
+    // Auctions saved before December 25, 2026 had one unit per trader and can't be continued.
+    for (const slot of ['game', 'previous']) {
+      if (saved.state[slot]?.type === 'auction' && !saved.state[slot].units) saved.state[slot] = null;
+    }
     return open(saved.state, saved.revision);
   }
 
