@@ -92,7 +92,9 @@ label { font-weight: 600; }
 .names .away { opacity: 0.5; }
 .names button { padding: 0 2px; border: 0; background: none; color: var(--ink-soft); }
 .game-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.game-cards form { display: grid; grid-template-rows: auto 1fr auto auto; gap: 12px; padding: 20px; background: var(--surface-alt); }
+.game-cards form { display: grid; grid-template-rows: auto 1fr; gap: 12px; padding: 20px; background: var(--surface-alt); }
+.game-cards label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.game-cards input { width: 84px; }
 .game-cards p { font-size: 16px; line-height: 24px; }
 summary { cursor: pointer; color: var(--accent); }
 #bots { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
@@ -104,6 +106,8 @@ summary { cursor: pointer; color: var(--accent); }
 .tiles dt { font-size: 16px; color: var(--ink-soft); }
 .tiles dd { font-size: 32px; line-height: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
 #results { display: grid; gap: 20px; }
+.next { font-size: 32px; line-height: 44px; }
+.next b { font-family: var(--font-mono); }
 .prediction { padding: 16px 20px; border-left: 4px solid var(--accent); background: var(--surface-alt); font-size: 20px; line-height: 30px; }
 .scroll { overflow-x: auto; }
 table { margin-top: 12px; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }

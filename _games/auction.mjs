@@ -209,23 +209,24 @@ export function playerView(game, id, { now }) {
   return view;
 }
 
-export function hostView(game, { now, nameOf, isBot }) {
+export function hostView(game, { now, nameOf, isBot, complete }) {
   const { phase, seconds, revealed } = game;
   const period = current(game);
   const view = { type: 'auction', phase, seconds, revealed, round: game.periods.length };
-  view.periods = game.periods.map((p, i) => {
-    const over = phase !== 'playing' || i < game.periods.length - 1;
+  // The screen follows the open market. Results wait until every period has been played.
+  const shown = complete ? game.periods : phase === 'playing' ? [period] : [];
+  view.periods = shown.map((p) => {
     const summary = {
-      over, simulated: p.active.some(isBot), average: mean(p.trades.map((t) => t.price)),
+      number: game.periods.indexOf(p) + 1, simulated: p.active.some(isBot), average: mean(p.trades.map((t) => t.price)),
       trades: p.trades.map((t) => ({
         price: t.price, at: t.at,
         // Names and private values stay on the server until trading stops.
-        ...(phase === 'results' && {
+        ...(complete && {
           buyer: nameOf(t.buyer), seller: nameOf(t.seller), value: t.value, cost: t.cost,
         }),
       })),
     };
-    if (revealed && over) {
+    if (revealed && complete) {
       const { values, costs } = schedules(p.active.map((id) => game.roles[id]));
       const prediction = equilibrium(values, costs);
       const earned = p.trades.reduce((sum, t) => sum + t.value - t.cost, 0);

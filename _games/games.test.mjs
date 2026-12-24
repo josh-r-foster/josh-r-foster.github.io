@@ -13,7 +13,7 @@ function seeded(seed) {
     return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32;
   };
 }
-const context = (options = {}) => ({ now: 0, random: seeded(7), isBot: () => false, nameOf: (id) => id, ...options });
+const context = (options = {}) => ({ now: 0, random: seeded(7), isBot: () => false, nameOf: (id) => id, complete: true, ...options });
 const ids = (count) => Array.from({ length: count }, (_, i) => `p${i + 1}`);
 
 test('ultimatum: pays both sides only when the offer is accepted', () => {

@@ -60,6 +60,11 @@ export function act(game, id, body) {
     throw new RequestError(409, 'That decision has already been made or the round is over.');
   }
   decide(game, pair, body);
+  endIfFinished(game);
+}
+
+function endIfFinished(game) {
+  if (current(game).pairs.every(finished)) end(game);
 }
 
 // Simulated players offer a little under half on average and reject low offers more often than high ones.
@@ -80,6 +85,7 @@ export function tick(game, { random, isBot }) {
       changed = true;
     }
   }
+  endIfFinished(game);
   return changed;
 }
 
@@ -112,9 +118,8 @@ export function playerView(game, id, { isBot }) {
   };
 }
 
-export function hostView(game, { nameOf, isBot }) {
+export function hostView(game, { nameOf, isBot, complete }) {
   const { pot, step, phase, revealed } = game;
-  const counted = game.rounds.map(({ pairs }) => pairs.filter((p) => p.proposer !== ROBOT && p.responder !== ROBOT));
   const view = { type: 'ultimatum', phase, pot, step, revealed, round: game.rounds.length };
   if (phase === 'playing') {
     const { pairs } = current(game);
@@ -123,6 +128,8 @@ export function hostView(game, { nameOf, isBot }) {
       pairs: pairs.length, offered: pairs.filter((p) => p.offer !== null).length, done: pairs.filter(finished).length,
     };
   }
+  if (!complete) return view; // results wait until every round has been played
+  const counted = game.rounds.map(({ pairs }) => pairs.filter((p) => p.proposer !== ROBOT && p.responder !== ROBOT));
   return {
     ...view,
     rounds: counted.map((pairs) => pairs.map((p) => ({

@@ -33,6 +33,9 @@ Run the tests with `node --test` in this directory. One of them plays both games
   room is saved to Firestore as each round starts and ends, and about every 1.5 seconds in between, so a
   restart picks up where it left off. Avoid deploying during a class.
 - A phone's player is remembered in its browser storage, so reloading or locking it doesn't lose its place.
+- The instructor sets the number of rounds when choosing a game. Each round after the first starts 10 seconds
+  after the last one ends (`pauseLength` in `rooms.mjs`), unless the instructor holds it. The projector shows
+  results only after the last round. Phones show each player their own outcome as they go.
 - If an odd number of students is present, one is paired with a robot in the ultimatum game. They are told, and
   that pair is left out of the results. Simulated players added by the instructor are included and labeled.
 - Rooms hold up to 150 players and expire after 7 days. **Close room** deletes one immediately.
