@@ -51,6 +51,8 @@ bundle exec jekyll serve --drafts
 - **Plan the year** — `js/fundraiser-plan.js`, loaded with `plan: true`. The mean and
   standard deviation of revenue for each format, at the top of the file, are the
   points in Figure 6b of the paper, rounded to $1.
+- **Classroom games** — a standalone app in `games/`, with its API in `_games/`. See
+  [`_games/README.md`](_games/README.md).
 - **Play links** — set `play:` on a paper in `_data/papers.yml` to link its
   interactive from the paper lists.
 - **Drafts** — `_drafts/title.md` (or `rake draft['title']`)

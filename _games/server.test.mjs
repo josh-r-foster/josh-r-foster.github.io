@@ -1,0 +1,172 @@
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
+import { test } from 'node:test';
+
+import { createRooms, memoryStore } from './rooms.mjs';
+import { createGameServer } from './server.mjs';
+import { RequestError } from './util.mjs';
+
+const origin = 'https://josh-r-foster.github.io';
+const newToken = () => randomBytes(24).toString('base64url');
+
+async function startServer(t, store = memoryStore()) {
+  const rooms = createRooms({ store });
+  const server = createGameServer({
+    rooms, origin,
+    async authorize(request) {
+      if (request.headers.authorization !== 'Bearer organizer') throw new RequestError(401, 'Sign in to run a game.');
+    },
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+  const base = `http://127.0.0.1:${server.address().port}/api`;
+
+  async function call(path, { method = 'POST', body, token } = {}) {
+    const response = await fetch(base + path, {
+      method, body: JSON.stringify(body),
+      headers: { ...(body && { 'Content-Type': 'application/json' }), ...(token && { Authorization: `Bearer ${token}` }) },
+    });
+    return { status: response.status, headers: response.headers, data: await response.json() };
+  }
+
+  // Follows a stream. until(check) resolves with the first view that passes, including the latest one.
+  async function follow(path, token) {
+    const response = await fetch(base + path, { headers: { Authorization: `Bearer ${token}` } });
+    assert.equal(response.status, 200);
+    const stream = { view: null, closed: false, bytes: 0, waiting: new Set() };
+    const notify = () => stream.waiting.forEach((check) => check());
+    (async () => {
+      let text = '';
+      const decoder = new TextDecoder();
+      for await (const chunk of response.body) {
+        stream.bytes += chunk.length;
+        const lines = (text + decoder.decode(chunk, { stream: true })).split('\n');
+        text = lines.pop();
+        for (const line of lines) {
+          if (!line) continue;
+          stream.view = JSON.parse(line);
+          notify();
+        }
+      }
+    })().catch(() => {}).finally(() => { stream.closed = true; notify(); });
+    stream.until = (test) => new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error(`Timed out. Last view: ${JSON.stringify(stream.view)}`)), 8000);
+      const check = () => {
+        if (!stream.view || !test(stream.view, stream)) return;
+        clearTimeout(timeout);
+        stream.waiting.delete(check);
+        resolve(stream.view);
+      };
+      stream.waiting.add(check);
+      check();
+    });
+    return stream;
+  }
+
+  return { rooms, call, follow, host: (code, body) => call(`/rooms/${code}/host`, { token: 'organizer', body }) };
+}
+
+test('only the organizer runs rooms, and players only act as themselves', async (t) => {
+  const { call, host } = await startServer(t);
+  assert.equal((await call('/rooms')).status, 401);
+  const { data: { code } } = await call('/rooms', { token: 'organizer' });
+  assert.match(code, /^[A-Z]{4}$/);
+  assert.equal((await call(`/rooms/${code}/host`, { body: { type: 'begin' } })).status, 401);
+  assert.equal((await call(`/rooms/${code}/play`, { body: { type: 'offer' }, token: newToken() })).status, 401);
+  assert.equal((await call('/rooms/IIII/join', { body: { token: newToken() } })).status, 404);
+  assert.equal((await host(code, { type: 'choose', game: 'constructor' })).status, 400);
+  assert.equal((await host(code, { type: 'remove', id: '__proto__' })).status, 404);
+
+  const token = newToken();
+  const first = await call(`/rooms/${code}/join`, { body: { token, name: '  Ada\n' } });
+  assert.equal(first.data.name, 'Ada');
+  assert.equal((await call(`/rooms/${code}/join`, { body: { token, name: 'Other' } })).data.name, 'Ada', 'same phone, same player');
+  assert.equal((await call(`/rooms/${code}/join`, { body: { token: newToken(), name: 'ada' } })).data.name, 'ada 2');
+  assert.ok((await call(`/rooms/${code}/join`, { body: { token: newToken() } })).data.name);
+});
+
+test('a removed player is disconnected and cannot come back', async (t) => {
+  const { call, follow, host } = await startServer(t);
+  const { data: { code } } = await call('/rooms', { token: 'organizer' });
+  const token = newToken();
+  await call(`/rooms/${code}/join`, { body: { token, name: 'Rude name' } });
+  const player = await follow(`/rooms/${code}/play`, token);
+  const screen = await follow(`/rooms/${code}/host`, 'organizer');
+  const { players } = await screen.until((view) => view.players.length === 1);
+  await host(code, { type: 'remove', id: players[0].id });
+  await player.until((view) => view.ended);
+  assert.equal((await call(`/rooms/${code}/join`, { body: { token } })).status, 403);
+  await screen.until((view) => view.players.length === 0);
+});
+
+test('a room survives a restart in the middle of a round', async (t) => {
+  const store = memoryStore();
+  const before = await startServer(t, store);
+  const { data: { code } } = await before.call('/rooms', { token: 'organizer' });
+  const tokens = [newToken(), newToken()];
+  for (const token of tokens) await before.call(`/rooms/${code}/join`, { body: { token } });
+  await before.host(code, { type: 'choose', game: 'ultimatum', pot: 10 });
+  await before.host(code, { type: 'begin' });
+  await before.rooms.flush();
+
+  const after = await startServer(t, store);
+  const players = await Promise.all(tokens.map((token) => after.follow(`/rooms/${code}/play`, token)));
+  const proposer = players.findIndex((p) => p.view?.game.state === 'offer');
+  const seat = proposer === -1 ? await Promise.race(players.map((p, i) => p.until((v) => v.game.state === 'offer').then(() => i))) : proposer;
+  assert.equal((await after.call(`/rooms/${code}/play`, { token: tokens[seat], body: { type: 'offer', amount: 4, round: 1 } })).status, 200);
+  await players[1 - seat].until((view) => view.game.state === 'respond' && view.game.offer === 4);
+});
+
+test('70 phones play both games at once', { timeout: 60_000 }, async (t) => {
+  const { call, follow, host } = await startServer(t);
+  const { data: { code } } = await call('/rooms', { token: 'organizer' });
+  const screen = await follow(`/rooms/${code}/host`, 'organizer');
+  const phones = await Promise.all(Array.from({ length: 70 }, async () => {
+    const token = newToken();
+    await call(`/rooms/${code}/join`, { body: { token } });
+    const phone = await follow(`/rooms/${code}/play`, token);
+    phone.act = (body) => call(`/rooms/${code}/play`, { token, body });
+    return phone;
+  }));
+  await screen.until((view) => view.players.filter((p) => p.online).length === 70);
+
+  await host(code, { type: 'choose', game: 'ultimatum', pot: 10 });
+  await host(code, { type: 'begin' });
+  await Promise.all(phones.map(async (phone, i) => {
+    const { game } = await phone.until((v) => ['offer', 'respond'].includes(v.game?.state));
+    const answer = game.state === 'offer' ? { type: 'offer', amount: i % 6 } : { type: 'respond', accept: game.offer >= 2 };
+    assert.equal((await phone.act({ ...answer, round: 1 })).status, 200);
+  }));
+  await screen.until((view) => view.game.done === 35);
+  await host(code, { type: 'end' });
+  const { game: results } = await screen.until((view) => view.game.phase === 'results');
+  assert.equal(results.rounds[0].length, 35);
+  assert.ok(results.rounds[0].every((pair) => pair.accepted === pair.offer >= 2));
+  await host(code, { type: 'finish' });
+
+  await host(code, { type: 'choose', game: 'auction', seconds: 60 });
+  await host(code, { type: 'begin' });
+  const delays = [];
+  // Everyone quotes their own limit, so every trade that can happen does.
+  await Promise.all(phones.map(async (phone) => {
+    const { game } = await phone.until((v) => v.game?.state === 'trading');
+    const sent = performance.now();
+    assert.equal((await phone.act({ type: 'order', price: game.limit, round: 1 })).status, 200);
+    await phone.until((v) => v.game.mine === game.limit || v.game.state === 'traded');
+    delays.push(performance.now() - sent);
+  }));
+  await host(code, { type: 'end' });
+  await host(code, { type: 'reveal' });
+  const { game: market } = await screen.until((view) => view.game.revealed);
+  const [period] = market.periods;
+  assert.equal(market.buyers + market.sellers, 70);
+  assert.ok(period.trades.length >= period.prediction.quantity);
+  assert.ok(period.trades.every((trade) => trade.value >= trade.price && trade.price >= trade.cost));
+  t.diagnostic(`slowest phone saw its order after ${Math.round(Math.max(...delays))} ms`);
+  t.diagnostic(`data per phone: ${Math.round(phones[0].bytes / 1024)} KB`);
+});
