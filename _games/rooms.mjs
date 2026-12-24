@@ -1,13 +1,25 @@
 // A room is one class session: the players who scanned the code and the game they are playing. Live rooms are
 // held in memory and saved to the store, so a restart loses at most the last couple of seconds.
 import { createHash, randomInt } from 'node:crypto';
+import agent from './agent.mjs';
 import * as auction from './auction.mjs';
+import choice from './choice.mjs';
+import * as commons from './commons.mjs';
+import curse from './curse.mjs';
 import * as guess from './guess.mjs';
+import herd from './herd.mjs';
+import hoodie from './hoodie.mjs';
+import menu from './menu.mjs';
 import * as stock from './stock.mjs';
+import sure from './sure.mjs';
+import surge from './surge.mjs';
+import teamwork from './teamwork.mjs';
 import * as ultimatum from './ultimatum.mjs';
 import { RequestError } from './util.mjs';
 
-const games = { ultimatum, auction, guess, stock };
+const games = {
+  ultimatum, auction, guess, stock, hoodie, sure, curse, surge, menu, agent, choice, commons, herd, teamwork,
+};
 const codeLetters = 'ABCDEFGHJKMNPQRSTUVWXYZ'; // no I, L or O
 const lifetime = 7 * 24 * 60 * 60 * 1000;
 const maxPlayers = 150;
@@ -232,7 +244,7 @@ class Room {
         const player = Object.hasOwn(this.state.players, body.id) && this.state.players[body.id];
         if (!player) throw new RequestError(404, 'That player is not in this room.');
         player.removed = true;
-        if (this.game) this.rules.leave(this.game, player.id);
+        if (this.game) this.rules.leave(this.game, player.id, context);
         for (const stream of [...this.streams]) if (stream.id === player.id) stream.end('You have been removed from this room.');
         break;
       }
@@ -242,7 +254,7 @@ class Room {
         if (!Number.isInteger(body.rounds) || body.rounds < 1 || body.rounds > maxRounds) {
           throw new RequestError(400, `Choose 1 to ${maxRounds} rounds.`);
         }
-        this.state.game = { ...games[body.game].create(body), planned: body.rounds };
+        this.state.game = { planned: body.rounds, ...games[body.game].create(body) };
         break;
       case 'begin':
         this.requirePhase('intro', 'results');

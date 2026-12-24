@@ -1,4 +1,5 @@
-import { api, cents, escapeHtml, fill, follow, money, mount, plural, priceChart, setClock, submit, upNext } from './shared.js';
+import { decisionScreens } from './decisions.js';
+import { api, cents, escapeHtml, fill, follow, millions, money, mount, points, plural, priceChart, setClock, submit, upNext } from './shared.js';
 
 const code = location.hash.slice(1).toUpperCase();
 const storageKey = `classroom-games:${code}`;
@@ -62,7 +63,7 @@ const send = (body) => api(`/rooms/${code}/play`, { method: 'POST', token, body 
 const act = (control, body) => submit(control, () => send(body));
 
 const footer = ({ name, game }) => `<footer class="player-bar"><span>${escapeHtml(name)}</span>${
-  game?.round ? `<span>${game.type === 'stock' ? 'Cash' : 'Total'} <b data-fill="total"></b></span>` : ''}</footer>`;
+  game?.round && game.total !== null ? `<span>${game.type === 'stock' ? 'Cash' : 'Total'} <b data-fill="total"></b></span>` : ''}</footer>`;
 
 function show(view) {
   const { game } = view;
@@ -74,15 +75,19 @@ function show(view) {
   screens[game.type](view);
 }
 
-function screen(view, content, setup) {
-  const { type, phase, round, state } = view.game;
+// Totals are dollars unless a game counts something else.
+const formats = { stock: cents, curse: millions, teamwork: points, herd: points, commons: (value) => plural(value, 'chat') };
+
+function screen(view, content, setup, extra = '') {
+  const { type, phase, round, state, stage, step } = view.game;
   const next = upNext(view.game);
   const noun = ['auction', 'stock'].includes(type) ? 'period' : 'round';
+  const format = formats[type] ?? money;
   const notice = {
     counting: `Next ${noun} in <b data-fill="clock"></b>`, held: `Waiting for the next ${noun} to start.`, last: `That was the last ${noun}.`,
   }[next];
-  mount([type, phase, round, state, next].join('/'), `<section class="phone">${content}${notice ? `<p class="note">${notice}</p>` : ''}</section>${footer(view)}`, setup);
-  fill({ total: (view.game.type === 'stock' ? cents : money)(view.game.total) });
+  mount([type, phase, round, state, next, stage, step, extra].join('/'), `<section class="phone">${content}${notice ? `<p class="note">${notice}</p>` : ''}</section>${footer(view)}`, setup);
+  if (view.game.total !== null) fill({ total: format(view.game.total) });
   setClock(view.game.remaining ?? view.game.nextIn ?? undefined);
 }
 
@@ -350,7 +355,7 @@ function showStock(view) {
   fill({ shares, myBid: cents(game.myBid), myAsk: cents(game.myAsk) });
 }
 
-const screens = { ultimatum: showUltimatum, auction: showAuction, guess: showGuess, stock: showStock };
+const screens = { ultimatum: showUltimatum, auction: showAuction, guess: showGuess, stock: showStock, ...decisionScreens({ screen, act }) };
 
 if (!code) showCodeForm();
 else {

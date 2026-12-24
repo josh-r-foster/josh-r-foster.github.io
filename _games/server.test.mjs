@@ -229,3 +229,53 @@ test('70 phones play all four games at once', { timeout: 60_000 }, async (t) => 
   t.diagnostic(`slowest phone saw its order after ${Math.round(Math.max(...delays))} ms`);
   t.diagnostic(`data per phone: ${Math.round(phones[0].bytes / 1024)} KB`);
 });
+
+test('70 phones play each of the staged games', { timeout: 90_000 }, async (t) => {
+  const { call, follow, host } = await startServer(t);
+  const { data: { code } } = await call('/rooms', { token: 'organizer' });
+  const screen = await follow(`/rooms/${code}/host`, 'organizer');
+  const phones = await Promise.all(Array.from({ length: 70 }, async () => {
+    const token = newToken();
+    await call(`/rooms/${code}/join`, { body: { token } });
+    return Object.assign(await follow(`/rooms/${code}/play`, token), { act: (body) => call(`/rooms/${code}/play`, { token, body }) });
+  }));
+  await screen.until((view) => view.players.filter((p) => p.online).length === 70);
+
+  const answers = {
+    hoodie: () => ({ amount: 40 }), sure: () => ({ low: 1, high: 5000 }), curse: ({ estimate }) => ({ amount: estimate }),
+    surge: ({ stage, menu, worth }) => {
+      if (stage === 'price') return { amount: 8 };
+      const truck = menu.findIndex(({ price, left }) => left && price <= worth);
+      return { truck: truck < 0 ? null : truck };
+    },
+    menu: ({ stage, kind }) => (stage === 'price' ? { basic: 12, premium: 32 } : { plan: kind === 'power' ? 'premium' : 'basic' }),
+    agent: ({ stage }) => (stage === 'offer' ? { wage: 15, bonus: 32 } : { reply: 'high' }), choice: () => ({ answer: 1 }),
+    commons: ({ taken }) => (taken >= 20 ? { type: 'stop' } : { type: 'take', amount: 10 }), herd: ({ tip }) => ({ call: tip }), teamwork: () => ({ hours: 10 }),
+  };
+  const settings = { curse: { size: 5 }, agent: { visible: 0 }, choice: { questions: ['framing'] }, commons: { seconds: 45, open: 0 }, teamwork: { open: 1 } };
+  for (const [name, answer] of Object.entries(answers)) {
+    const chosen = await host(code, { type: 'choose', game: name, rounds: 1, ...settings[name] });
+    assert.equal(chosen.status, 200, `${name}: ${chosen.data.error}`);
+    await host(code, { type: 'begin' });
+    const started = performance.now();
+    await Promise.all(phones.map(async (phone) => {
+      let last = '';
+      for (;;) {
+        const { game } = await phone.until((v) => v.game?.type === name && (v.game.phase === 'results' || (v.game.state === 'turn' && JSON.stringify([v.game.stage, v.game.step, v.game.taken]) !== last)));
+        if (game.phase === 'results') {
+          if (name === 'agent') assert.ok(game.counted, 'a finished pair is told how it went');
+          return;
+        }
+        last = JSON.stringify([game.stage, game.step, game.taken]);
+        const { status, data } = await phone.act({ type: game.stage, step: game.step, round: 1, ...answer(game) });
+        // Two customers can reach for the last lunch, and the loser chooses again.
+        if (status === 409 && name === 'surge') last = '';
+        else assert.equal(status, 200, `${name}: ${data.error}`);
+      }
+    }));
+    const { game } = await screen.until((view) => view.game?.type === name && view.game.phase === 'results');
+    assert.equal(game.rounds.length, 1);
+    t.diagnostic(`${name}: ${Math.round(performance.now() - started)} ms for everyone to finish`);
+    await host(code, { type: 'finish' });
+  }
+});

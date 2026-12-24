@@ -2,19 +2,50 @@
 
 Live games for a class. The instructor opens a room at `/games/host/` and shows a QR code. Students scan it,
 pick a nickname and play on their phones without an account. The rules follow MobLab's
-versions, with settings that suit any Ivey class. There are four games:
+versions where it has one, with settings that suit any Ivey class.
 
-- **Ultimatum game** (`ultimatum.mjs`): splitting a case competition prize in random pairs, with a new
-  partner each round and roles that swap.
+Markets:
+
 - **Double auction** (`auction.mjs`): a market for Ivey hoodies with three units per trader, falling values, rising
   costs, and the same values and costs every period. About 87% of the units should trade. A trade at a loss is
   allowed, but the phone asks first. The market is placed so that the predicted price isn't a multiple of 5 (or of 10 in a very
   small class).
-- **Guess 2/3 of the average** (`guess.mjs`): whole numbers from 0 to 100, with ties splitting the prize. Phones
-  show the average after each round. The target can also be 1/2 or 4/3 of the average.
 - **Stock X** (`stock.mjs`): an asset market. Everyone starts with 6 shares and $50. Each share pays $0.40 or $1.00
   after every period, the same draw for everyone, and is worth nothing after the last. Players trade one share at
   a time and can't borrow or sell short.
+- **Lunch trucks** (`surge.mjs`): sellers post prices, then customers buy or walk away. Every second round is a
+  rush. The results count customers who turned down a price that would have left them better off.
+- **Design the menu** (`menu.mjs`): everyone prices a basic and a premium plan, then shops from a few classmates'
+  menus as a casual or a power user. The best menu is $12 and $32.
+- **Start-up auction** (`curse.mjs`): sealed bids for something worth the same to everyone, on noisy private
+  estimates. It shows the winner's curse.
+
+Strategy and teams:
+
+- **Ultimatum game** (`ultimatum.mjs`): splitting a case competition prize in random pairs, with a new
+  partner each round and roles that swap.
+- **Guess 2/3 of the average** (`guess.mjs`): whole numbers from 0 to 100, with ties splitting the prize. Phones
+  show the average after each round. The target can also be 1/2 or 4/3 of the average.
+- **Hire an agent** (`agent.mjs`): a founder offers a wage and a bonus, and a classmate chooses how hard to work.
+  Effort can be hidden or visible.
+- **Coffee chats** (`commons.mjs`): MobLab's fishing game. Teams of four share 160 alumni, and whoever is left
+  doubles before the next round.
+- **Learning team hours** (`teamwork.mjs`): MobLab's orchestra game. Teams of six split their time between a group
+  report and their own job search.
+- **Hit or flop?** (`herd.mjs`): MobLab's red or blue jar. Teams of six judge a start-up in turn, on private tips
+  that are right 60% of the time.
+
+Judgment:
+
+- **What's your hoodie worth?** (`hoodie.mjs`): half the class owns a hoodie, the other half could buy one, and one
+  price clears the market. It shows the endowment effect.
+- **How sure are you?** (`sure.mjs`, with the questions in `facts.mjs`): 90% ranges for ten facts, twice if you like.
+- **Quick questions** (`choice.mjs`, with the questions in `questions.mjs`): a live choice experiment. Phones get
+  different versions of a question at random, and the results compare them.
+
+The newer games are built on `decisions.mjs`, which runs any game where a round is one or more stages and everyone
+answers before the next one opens. A new game of that kind needs its rules there, its phone screens in
+`games/decisions.js`, its projector screens in `games/host/decisions.js`, and its settings in `games/host/lobby.js`.
 
 Predictions stay hidden until the instructor shows them.
 
@@ -33,7 +64,7 @@ Open <http://127.0.0.1:4178/games/host/>, open a room, and add simulated players
 class**. The preview only answers on this computer and keeps rooms in memory. To play as a student, open the
 join link in a private window. Windows of one browser profile share a player.
 
-Run the tests with `node --test` in this directory. One of them plays all four games with 70 connected phones.
+Run the tests with `node --test` in this directory. Two of them play every game with 70 connected phones.
 
 ## How it works
 

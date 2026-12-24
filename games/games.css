@@ -33,7 +33,7 @@ h1:focus-visible { outline: none; } /* headings take focus only so screen reader
 .button.secondary:hover:enabled, .button.secondary[aria-pressed="true"] { background: var(--surface-alt); }
 .button:disabled { opacity: 0.5; cursor: default; }
 .link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-input:not([type="range"]), select { min-height: 52px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); }
+input:not([type="range"], [type="checkbox"]), select { min-height: 52px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); }
 label { font-weight: 600; }
 .rules { padding-left: 1.3em; display: grid; gap: 10px; }
 .market-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
@@ -47,6 +47,7 @@ label { font-weight: 600; }
 .phone .status:empty { display: none; }
 .code-input { font: 600 32px/40px var(--font-mono); letter-spacing: 0.2em; text-transform: uppercase; text-align: center; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; }
+.split.thirds { grid-template-columns: repeat(3, 1fr); }
 .split p { padding: 12px; background: var(--surface-alt); }
 .split span { display: block; font-size: 15px; line-height: 20px; }
 .split b { font-size: 36px; line-height: 44px; font-variant-numeric: tabular-nums; }
@@ -84,6 +85,16 @@ label { font-weight: 600; }
 .price-chart .own { fill: var(--accent); }
 .price-chart .range { display: flex; justify-content: space-between; }
 .price-chart i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--accent); }
+.fields { display: grid; gap: 12px; }
+.field { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.field label { grid-column: 1 / -1; }
+.field input { grid-column: 2; width: 100%; font-size: 22px; }
+.big { font-size: 48px; line-height: 56px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.option { flex-direction: column; min-height: 64px; }
+.option small { font-weight: 400; font-size: 15px; line-height: 20px; }
+.review { list-style: none; display: grid; gap: 10px; font-size: 15px; line-height: 22px; }
+.review li { padding-left: 12px; border-left: 4px solid var(--orange); }
+.review .hit { border-color: var(--teal); }
 .player-bar { display: flex; justify-content: space-between; gap: 16px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--accent); color: var(--on-accent); }
 
 /* ---------- Instructor screen ---------- */
@@ -105,11 +116,18 @@ label { font-weight: 600; }
 .names li { padding: 3px 10px; background: var(--surface-alt); }
 .names .away { opacity: 0.5; }
 .names button { padding: 0 2px; border: 0; background: none; color: var(--ink-soft); }
-.game-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.game-cards form { display: grid; grid-template-rows: auto 1fr; gap: 12px; padding: 20px; background: var(--surface-alt); }
-.game-cards label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.game-cards input { width: 84px; }
-.game-cards p { font-size: 16px; line-height: 24px; }
+.game-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; align-items: start; }
+.game-list h3 { grid-column: 1 / -1; margin-top: 8px; font-size: 16px; color: var(--ink-soft); }
+.game-list details { background: var(--surface-alt); }
+.game-list details[open] { grid-column: 1 / -1; }
+.game-list summary { padding: 12px 16px; font-weight: 600; }
+.game-list form { display: grid; gap: 12px; padding: 0 16px 16px; }
+.game-list label { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: 420px; }
+.game-list label.check { justify-content: flex-start; font-weight: 400; }
+.game-list input[type="number"] { width: 84px; }
+.game-list input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; accent-color: var(--accent); }
+.game-list .button { justify-self: start; }
+.game-list p { font-size: 16px; line-height: 24px; }
 summary { cursor: pointer; color: var(--accent); }
 #bots { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
 #bots input { width: 90px; }
@@ -149,6 +167,14 @@ dialog form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .chart .rejected { fill: var(--orange); }
 .chart .trades { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; opacity: 0.4; }
 .chart .trade { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.chart .dot { stroke: var(--surface); stroke-width: 1.5; }
+.chart .dot.declined { fill: var(--surface); stroke: var(--ink-soft); stroke-width: 2; }
+.chart .main, .chart .second, .chart .faint { fill: none; stroke: var(--teal); stroke-width: 3; stroke-linejoin: round; }
+.chart .second { stroke: var(--orange); }
+.chart .faint { stroke: var(--rule); stroke-width: 2; }
+.chart .on-main { fill: var(--teal); }
+.chart .on-second { fill: var(--orange); }
+.chart polyline.reference { fill: none; }
 .chart .band { fill: rgb(99 102 106 / 0.14); }
 .chart .reference { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .chart .target, .chart .value { stroke: var(--orange); stroke-width: 3; }
@@ -158,6 +184,11 @@ dialog form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 24px; list-style: none; font-size: 16px; }
 .legend li { display: flex; align-items: center; gap: 8px; }
 .legend i { width: 14px; height: 14px; border-radius: 2px; background: var(--teal); }
+.legend .round { border-radius: 50%; }
+.legend .declined { border: 2px solid var(--ink-soft); border-radius: 50%; background: none; }
+.legend .main, .legend .second, .legend .faint { width: 22px; height: 3px; }
+.legend .second { background: var(--orange); }
+.legend .faint { background: var(--border); }
 .legend .rejected { background: var(--orange); }
 .legend .trade { border-radius: 50%; background: var(--accent); }
 .legend .demand, .legend .supply { width: 22px; height: 3px; }
@@ -165,6 +196,18 @@ dialog form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .legend .value, .legend .target { width: 22px; height: 3px; background: var(--orange); }
 .legend .bound { width: 22px; height: 0; border-top: 2px dotted var(--ink-soft); background: none; }
 .legend .reference { width: 22px; height: 0; border-top: 2px dashed var(--ink-soft); background: none; }
+.bars { display: grid; gap: 14px; }
+.bars h3 { margin-top: 8px; }
+.bars p { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 2px 12px; align-items: center; }
+.bars span { grid-column: 1 / -1; }
+.bars i { display: block; height: 22px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--teal); }
+.bars b { font-variant-numeric: tabular-nums; }
+.versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px 48px; }
+.herds { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px 32px; list-style: none; }
+.calls { display: flex; flex-wrap: wrap; gap: 6px; }
+.calls span { padding: 2px 10px; border: 2px solid var(--teal); border-radius: 2px; font-size: 15px; line-height: 22px; }
+.calls .flop { border-color: var(--orange); }
+.calls .against { border-style: dashed; font-weight: 700; }
 .tip { position: fixed; z-index: 10; padding: 6px 10px; background: var(--ink); color: var(--surface); font-size: 15px; line-height: 22px; pointer-events: none; }
 
 @media (max-width: 860px) {
@@ -174,4 +217,4 @@ dialog form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
   .join { max-width: 400px; margin: 0 auto; }
   .host h1 { font-size: 34px; line-height: 40px; }
 }
-@media (max-width: 560px) { .game-cards { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .game-list { grid-template-columns: minmax(0, 1fr); } }

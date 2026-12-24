@@ -3,9 +3,10 @@
 //
 // When an odd number of players is present, one of them is matched with ROBOT. That player is told so,
 // and the pair is left out of the class results.
-import { RequestError, shuffle } from './util.mjs';
+import { ROBOT } from './decisions.mjs';
+import { pairUp, RequestError } from './util.mjs';
 
-export const ROBOT = 'robot';
+export { ROBOT };
 const pots = [10, 20, 100];
 const botDecisionChance = 0.2; // per half-second tick
 
@@ -21,21 +22,8 @@ export function create({ pot }) {
 
 export function begin(game, present, { random }) {
   if (!present.length) throw new RequestError(409, 'Nobody has joined yet.');
-  // Players who have proposed least, relative to responding, propose next.
-  const lead = Object.fromEntries(present.map((id) => [id, 0]));
-  for (const { pairs } of game.rounds) {
-    for (const { proposer, responder } of pairs) {
-      if (proposer in lead) lead[proposer] += 1;
-      if (responder in lead) lead[responder] -= 1;
-    }
-  }
-  const order = shuffle(present, random).sort((a, b) => lead[a] - lead[b]);
-  const half = random() < 0.5 ? Math.floor(order.length / 2) : Math.ceil(order.length / 2);
-  const proposers = order.slice(0, half);
-  const responders = shuffle(order.slice(half), random);
-  const pairs = Array.from({ length: Math.max(proposers.length, responders.length) }, (_, i) => ({
-    proposer: proposers[i] ?? ROBOT, responder: responders[i] ?? ROBOT, offer: null, accepted: null,
-  }));
+  const earlier = game.rounds.flatMap(({ pairs }) => pairs.map(({ proposer, responder }) => [proposer, responder]));
+  const pairs = pairUp(present, earlier, random).map(([proposer = ROBOT, responder = ROBOT]) => ({ proposer, responder, offer: null, accepted: null }));
   game.rounds.push({ pairs });
   game.phase = 'playing';
 }

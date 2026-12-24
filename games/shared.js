@@ -11,7 +11,9 @@ export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (characte
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
 export const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
-export const money = (value) => (value === null ? '–' : `$${Number.isInteger(value) ? value : value.toFixed(2)}`);
+export const money = (value) => (value === null ? '–' : `${value < 0 ? '−' : ''}$${Number.isInteger(value) ? Math.abs(value) : Math.abs(value).toFixed(2)}`);
+export const millions = (value) => (value === null ? '–' : `${value < 0 ? '−' : ''}$${Math.abs(Math.round(value * 10) / 10)}M`);
+export const points = (value) => `${Math.round(value)} points`;
 export const cents = (value) => (value === null ? '–' : `$${value.toFixed(2)}`);
 export const wait = (time) => new Promise((resolve) => { setTimeout(resolve, time); });
 
