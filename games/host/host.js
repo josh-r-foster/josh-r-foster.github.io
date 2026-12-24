@@ -1,5 +1,7 @@
 import qrcode from '../vendor/qrcode.mjs';
 import { api, cents, escapeHtml, fill, follow, money, mount, plural, setClock, submit } from '../shared.js';
+import { decisionGames, decisionScreens } from './decisions.js';
+import { gameList, settingsOf } from './lobby.js';
 import { averagesChart, guessesChart, legend, marketChart, offersChart, predictedPrice, tradesAbove, tradesChart } from './charts.js';
 
 const code = location.hash.slice(1).toUpperCase();
@@ -97,31 +99,14 @@ function showLobby({ players, previous }) {
   screen(`lobby/${Boolean(previous)}/${Boolean(bots)}`, `<h1 class="visually-hidden">Room ${code}</h1><div class="lobby">
     <div class="join"><div class="qr">${qr()}</div><p>Scan to join, or go to<br><b>${escapeHtml(joinAddress)}</b> and enter</p><p class="room-code">${code}</p></div>
     <div><h2><span data-fill="joined"></span> joined</h2><ul class="names" id="names" aria-label="Players"></ul>
-    <h2>Choose a game</h2><div class="game-cards">
-    <form data-game="ultimatum"><h3>Ultimatum game</h3><p>Two classmates split a case competition prize. One makes an offer, and the other accepts it or leaves them both with nothing.</p>
-      <label>Prize <select name="pot"><option value="10">$10</option><option value="20">$20</option><option value="100" selected>$100</option></select></label>
-      <label>Rounds <input name="rounds" type="number" min="1" max="20" value="4" required></label>
-      <button class="button">Choose</button></form>
-    <form data-game="auction"><h3>Double auction</h3><p>Buyers and sellers trade up to three Ivey hoodies each, and prices settle over a few periods.</p>
-      <label>Each period <select name="seconds"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180" selected>3 minutes</option><option value="240">4 minutes</option><option value="300">5 minutes</option></select></label>
-      <label>Periods <input name="rounds" type="number" min="1" max="20" value="5" required></label>
-      <button class="button">Choose</button></form>
-    <form data-game="guess"><h3>Guess 2/3 of the average</h3><p>Everyone picks a number from 0 to 100. The closest to the target wins.</p>
-      <label>Target <select name="fraction"><option value="1/2">1/2 of average</option><option value="2/3" selected>2/3 of average</option><option value="4/3">4/3 of average</option></select></label>
-      <label>Rounds <input name="rounds" type="number" min="1" max="20" value="3" required></label>
-      <button class="button">Choose</button></form>
-    <form data-game="stock"><h3>Stock X</h3><p>Shares in a classmate's start-up pay a dividend each period and end up worth nothing. Watch for a bubble.</p>
-      <label>Each period <select name="seconds"><option value="30">30 seconds</option><option value="50" selected>50 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option><option value="120">2 minutes</option></select></label>
-      <label>Periods <input name="rounds" type="number" min="1" max="20" value="10" required></label>
-      <button class="button">Choose</button></form></div>
+    <h2>Choose a game</h2>${gameList}
     ${status}${previous ? `<p>Results from the last game are kept until the next one ends. ${downloadButton}</p>` : ''}
     <details ${bots ? 'open' : ''}><summary>Try it without a class</summary><form id="bots"><label>Simulated players <input name="count" type="number" min="1" max="70" value="20" required></label>
       <button class="button secondary">Add</button>${bots ? actionButton('remove-bots', 'Remove all', 'secondary') : ''}</form></details></div></div>`, (app) => {
     for (const form of app.querySelectorAll('[data-game]')) {
       form.addEventListener('submit', (event) => {
         event.preventDefault();
-        const settings = Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, name === 'fraction' ? value : Number(value)]));
-        act(form, { type: 'choose', game: form.dataset.game, ...settings });
+        act(form, { type: 'choose', game: form.dataset.game, ...settingsOf(form) });
       });
     }
     const adder = app.querySelector('#bots');
@@ -336,7 +321,10 @@ function showStock(game) {
     ${resultActions(game, 'period', round < terms.horizon)}`);
 }
 
-const screens = { ultimatum: showUltimatum, auction: showAuction, guess: showGuess, stock: showStock };
+const screens = {
+  ultimatum: showUltimatum, auction: showAuction, guess: showGuess, stock: showStock,
+  ...decisionScreens({ screen, showBreak, resultActions, actionButton, status, table, simulatedNote }),
+};
 
 // ---------- Data download ----------
 
@@ -352,7 +340,8 @@ const tables = {
 };
 
 function download(game) {
-  const rows = tables[game.type](game);
+  const [heads, data] = decisionGames[game.type]?.data(game) ?? [];
+  const rows = heads ? [heads, ...data] : tables[game.type](game);
   // A leading apostrophe stops spreadsheets from running a nickname as a formula.
   const cell = (value) => `"${String(value ?? '').replace(/^[=+\-@]/, "'$&").replaceAll('"', '""')}"`;
   const url = URL.createObjectURL(new Blob([`\ufeff${rows.map((row) => row.map(cell).join(',')).join('\r\n')}`], { type: 'text/csv' }));

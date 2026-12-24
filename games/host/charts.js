@@ -29,7 +29,7 @@ function column(x, y, barWidth, barHeight, rounded, kind) {
 }
 
 // Columns of a histogram. Each bin has a first and last value, and stacked counts of each kind.
-function histogram(label, bins, kinds, { x: axisTitle, y: countTitle, marks = '' }) {
+export function histogram(label, bins, kinds, { x: axisTitle, y: countTitle, marks = '' }) {
   const totalOf = (bin) => kinds.reduce((sum, kind) => sum + bin[kind], 0);
   const most = Math.max(4, ...bins.map(totalOf));
   const y = (value) => bottom - (value / most) * plotHeight;
@@ -53,8 +53,8 @@ function histogram(label, bins, kinds, { x: axisTitle, y: countTitle, marks = ''
 }
 
 // Splits 0 to highest into bins of a size, with the highest value on its own when the size doesn't reach it.
-const binsOf = (highest, size) => Array.from({ length: Math.floor(highest / size) + 1 }, (_, i) => [i * size, Math.min(highest, (i + 1) * size - 1)]);
-const range = ([first, last], format) => (first === last ? format(first) : `${format(first)}–${format(last)}`);
+export const binsOf = (highest, size) => Array.from({ length: Math.floor(highest / size) + 1 }, (_, i) => [i * size, Math.min(highest, (i + 1) * size - 1)]);
+export const range = ([first, last], format) => (first === last ? format(first) : `${format(first)}–${format(last)}`);
 
 export function offersChart(pairs, { pot }) {
   const bins = binsOf(pot, pot > 20 ? 5 : 1).map(([first, last]) => {
@@ -91,6 +91,28 @@ export function averagesChart(rounds, prediction) {
     <polyline class="trades" points="${points.map(({ average, i }) => `${x(i)},${y(average)}`).join(' ')}"/>
     ${points.map(({ average, i }) => `<circle class="trade" cx="${x(i)}" cy="${y(average)}" r="7" data-tip="Round ${i + 1}: average ${average.toFixed(1)}"/>`).join('')}
     ${rounds.map((_, i) => `<text x="${x(i)}" y="${bottom + 22}" text-anchor="middle">${i + 1}</text>`).join('')}${xTitle('Round')}${yTitle('Average')}`);
+}
+
+// Dots on two axes. An axis has a title, low, high and format, and can name its ticks. Each point has x, y, kind and
+// tip. Lines are drawn behind the dots, each a kind and a list of corners.
+export function scatterChart(label, { x: across, y: up, points, lines = [] }) {
+  const x = (value) => edge.left + ((value - across.low) / (across.high - across.low)) * plotWidth;
+  const y = (value) => bottom - ((Math.min(value, up.high) - up.low) / (up.high - up.low)) * plotHeight;
+  const xTicks = across.names?.map((name, i) => [i, name]) ?? ticks(across.low, across.high, 10).map((value) => [value, across.format(value)]);
+  return svg(label, `${yAxis(ticks(up.low, up.high, 5), y, up.format)}
+    ${xTicks.map(([value, name]) => `<text x="${x(value)}" y="${bottom + 22}" text-anchor="middle">${name}</text>`).join('')}
+    <line class="axis" x1="${edge.left}" x2="${width - edge.right}" y1="${bottom}" y2="${bottom}"/>
+    ${lines.map(({ kind, corners }) => `<polyline class="${kind}" fill="none" points="${corners.map(([a, b]) => `${x(a)},${y(b)}`).join(' ')}"/>`).join('')}
+    ${points.map((point) => `<circle class="dot ${point.kind}" cx="${x(point.x).toFixed(1)}" cy="${y(point.y).toFixed(1)}" r="${points.length > 80 ? 5 : 7}" data-tip="${escapeHtml(point.tip)}"/>`).join('')}
+    ${xTitle(across.title)}${yTitle(up.title)}`);
+}
+
+// One line per series over the rounds. Each series has a kind, a name and a value for each round, or null.
+export function linesChart(label, { names, title, up, series }) {
+  const at = (i) => (names.length === 1 ? 0.5 : i);
+  const lines = series.map(({ kind, values }) => ({ kind, corners: values.flatMap((value, i) => (value === null ? [] : [[at(i), value]])) }));
+  const points = series.flatMap(({ kind, name, values }) => values.flatMap((value, i) => (value === null || kind === 'faint' ? [] : [{ x: at(i), y: value, kind: `on-${kind}`, tip: `${name}, ${names[i]}: ${up.format(value)}` }])));
+  return scatterChart(label, { x: { title, low: -0.4, high: Math.max(names.length - 1, 1) + 0.4, names: names.length === 1 ? undefined : names, format: () => '' }, y: up, points, lines });
 }
 
 function priceScale(prices) {
