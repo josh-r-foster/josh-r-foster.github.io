@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import * as auction from './auction.mjs';
+import * as guess from './guess.mjs';
+import * as stock from './stock.mjs';
 import * as ultimatum from './ultimatum.mjs';
 
 function seeded(seed) {
@@ -84,6 +86,7 @@ test('auction: three units trade in order, each at its own value or cost', () =>
   trade(40, 1);
   assert.throws(() => place(game, 'b1', 'order', 40, 1), { status: 409 }, 'an order meant for the unit just traded');
   assert.throws(() => place(game, 'b1', 'order', 46, 2), { status: 400 }, 'above the second value');
+  assert.equal(auction.playerView(game, 'b1', context()).own.length, 1);
   trade(45, 2);
   const view = auction.playerView(game, 'b1', context());
   assert.deepEqual([view.state, view.traded, view.profit], ['trading', 2, 20]);
@@ -109,6 +112,13 @@ test('auction: blocks losing prices, stale prices and late orders', () => {
   assert.equal(game.phase, 'results');
 });
 
+test('auction: a loss needs to be confirmed', () => {
+  const game = market();
+  place(game, 's1', 'order', 65);
+  auction.act(game, 'b1', { type: 'order', price: 65, unit: 1, round: 1, loss: true }, context());
+  assert.equal(auction.playerView(game, 'b1', context()).profit, -5);
+});
+
 test('auction: every class size gets a workable market with a price that is hard to guess', () => {
   const random = seeded(11);
   for (let size = 2; size <= 150; size += 1) {
@@ -119,7 +129,7 @@ test('auction: every class size gets a workable market with a price that is hard
     game.revealed = true;
     const { values, costs, prediction: { low, high, quantity } } = auction.hostView(game, now).periods[0];
     const units = Math.min(values.length, costs.length);
-    assert.ok(quantity >= units / 3 && quantity < units, `${quantity} of ${units} units trade with ${size} players`);
+    assert.ok(quantity >= units * 0.7 && (quantity < units || size < 12), `${quantity} of ${units} units trade with ${size} players`);
     assert.ok(costs[0] > 0 && values[0] <= 200);
     if (size < 12) continue;
     for (let price = low; price <= high; price += 1) assert.notEqual(price % 5, 0, `$${low} to $${high} with ${size} players`);
@@ -143,4 +153,73 @@ test('auction: hides the prediction until revealed, and simulated traders approa
   assert.ok(efficiency > 0.85 && efficiency <= 1, `efficiency ${efficiency}`);
   assert.ok(Math.abs(average - prediction.low) < 8, `average ${average}, predicted ${prediction.low}`);
   assert.ok(Math.abs(trades.length - prediction.quantity) <= 5);
+});
+
+test('guess: the closest to the target wins, and ties split the prize', () => {
+  const game = guess.create({ fraction: '2/3' });
+  guess.begin(game, ids(3));
+  const pick = (id, number, round = 1) => guess.act(game, id, { type: 'guess', number, round });
+  for (const number of [-1, 101, 2.5, '5', undefined]) assert.throws(() => pick('p1', number), { status: 400 });
+  pick('p1', 90);
+  assert.throws(() => pick('p1', 10), { status: 409 });
+  assert.equal(guess.playerView(game, 'p2').last, null);
+  assert.equal('average' in guess.playerView(game, 'p1'), false, 'nothing is shown until everyone has picked');
+  pick('p2', 30);
+  pick('p3', 30); // average 50, target 33.3
+  assert.equal(game.phase, 'results');
+  assert.equal(guess.playerView(game, 'p2').payoff, 50);
+  assert.equal(guess.playerView(game, 'p1').payoff, 0);
+  assert.equal('rounds' in guess.hostView(game, context({ complete: false })), false);
+  assert.equal(guess.hostView(game, context()).rounds[0].average, 50);
+  guess.begin(game, ids(3));
+  assert.equal(guess.playerView(game, 'p2').total, 50);
+  guess.leave(game, 'p3');
+  pick('p1', 0, 2);
+  pick('p2', 1, 2);
+  assert.equal(game.phase, 'results', 'the round does not wait for a removed player');
+  assert.deepEqual(guess.score({ guesses: { a: 1, b: 3 } }, '1/2').winners, ['a']);
+});
+
+test('stock: trades move cash and shares, and only what a player has', () => {
+  const game = stock.create({ seconds: 50, rounds: 2 });
+  stock.begin(game, ids(2), context());
+  const play = (id, type, price, now = 1000) => stock.act(game, id, { type, price, round: 1 }, context({ now }));
+  assert.throws(() => play('p1', 'bid', 5001), { status: 400 });
+  play('p1', 'ask', 700);
+  assert.throws(() => play('p1', 'bid', 800), { status: 400 }, 'no trading with yourself');
+  assert.throws(() => play('p2', 'buy', 600), { status: 409 });
+  play('p2', 'bid', 750);
+  assert.deepEqual(game.holdings, { p1: { shares: 5, cash: 5700 }, p2: { shares: 7, cash: 4300 } });
+  play('p2', 'bid', 4300);
+  play('p1', 'ask', 4300); // sells to the waiting bid
+  assert.equal(game.holdings.p2.cash, 0);
+  assert.throws(() => play('p2', 'bid', 1), { status: 400 });
+  for (let i = 0; i < 4; i += 1) { game.holdings.p2.cash += 1; play('p1', 'ask', 1); play('p2', 'buy', 1); }
+  assert.throws(() => play('p1', 'ask', 1), { status: 400 });
+  stock.end(game, context({ now: 2000 }));
+  assert.equal(game.holdings.p2.cash, 12 * game.periods[0].dividend);
+  stock.begin(game, ids(2), context());
+  stock.end(game, context());
+  assert.throws(() => stock.begin(game, ids(2), context()), { status: 409 }, 'no periods after the last dividend');
+  assert.equal(stock.playerView(game, 'p2', context()).rank, 2);
+});
+
+test('stock: a simulated market conserves cash and shares, and values fall to the last dividend', () => {
+  const random = seeded(5);
+  const bots = context({ random, isBot: () => true });
+  const game = stock.create({ seconds: 50, rounds: 10 });
+  for (let period = 1; period <= 10; period += 1) {
+    stock.begin(game, ids(30), bots);
+    for (let now = 0; game.phase === 'playing'; now += 500) stock.tick(game, { ...bots, now });
+  }
+  const holdings = Object.values(game.holdings);
+  const paid = game.periods.reduce((sum, p) => sum + p.dividend, 0);
+  assert.equal(holdings.reduce((sum, h) => sum + h.shares, 0), 180);
+  assert.equal(holdings.reduce((sum, h) => sum + h.cash, 0), 30 * 5000 + 180 * paid);
+  assert.ok(holdings.every((h) => h.cash >= 0 && h.shares >= 0));
+  assert.equal('value' in stock.hostView(game, bots).periods[0], false, 'hidden until revealed');
+  game.revealed = true;
+  const { periods } = stock.hostView(game, bots);
+  assert.ok(periods.every((p) => p.trades.length > 10));
+  assert.deepEqual([periods[0].value, periods[0].least, periods[0].most, periods[9].value], [7, 4, 10, 0.7]);
 });

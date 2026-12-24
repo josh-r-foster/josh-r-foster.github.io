@@ -2,10 +2,12 @@
 // held in memory and saved to the store, so a restart loses at most the last couple of seconds.
 import { createHash, randomInt } from 'node:crypto';
 import * as auction from './auction.mjs';
+import * as guess from './guess.mjs';
+import * as stock from './stock.mjs';
 import * as ultimatum from './ultimatum.mjs';
 import { RequestError } from './util.mjs';
 
-const games = { ultimatum, auction };
+const games = { ultimatum, auction, guess, stock };
 const codeLetters = 'ABCDEFGHJKMNPQRSTUVWXYZ'; // no I, L or O
 const lifetime = 7 * 24 * 60 * 60 * 1000;
 const maxPlayers = 150;
@@ -16,8 +18,9 @@ const presenceGrace = 30_000; // a phone that locked this recently still counts 
 const pauseLength = 10_000; // between one round's results and the next round
 const maxRounds = 20;
 const idleLimit = 10 * 60 * 1000;
-const colors = ['Amber', 'Azure', 'Coral', 'Crimson', 'Golden', 'Indigo', 'Jade', 'Lilac', 'Olive', 'Scarlet', 'Silver', 'Teal'];
-const animals = ['Badger', 'Beaver', 'Falcon', 'Fox', 'Heron', 'Loon', 'Lynx', 'Marten', 'Moose', 'Otter', 'Owl', 'Wolf'];
+// Random nicknames, with Western's purple and Mustangs among them.
+const colors = ['Amber', 'Azure', 'Coral', 'Crimson', 'Golden', 'Indigo', 'Jade', 'Olive', 'Purple', 'Scarlet', 'Silver', 'Teal'];
+const animals = ['Badger', 'Beaver', 'Falcon', 'Fox', 'Heron', 'Loon', 'Lynx', 'Moose', 'Mustang', 'Otter', 'Owl', 'Wolf'];
 
 export class ConflictError extends Error {}
 
@@ -143,7 +146,7 @@ class Room {
         previous: this.state.previous && games[this.state.previous.type].hostView(this.state.previous, { ...context, complete: true }),
       };
     }
-    return { code, name: players[id].name, game: this.game && { ...this.rules.playerView(this.game, id, context), ...pacing } };
+    return { code, name: players[id].name, game: this.game && { ...this.rules.playerView(this.game, id, { ...context, complete }), ...pacing } };
   }
 
   present() {

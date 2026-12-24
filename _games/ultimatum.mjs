@@ -6,7 +6,7 @@
 import { RequestError, shuffle } from './util.mjs';
 
 export const ROBOT = 'robot';
-const steps = { 10: 1, 20: 1, 100: 5 };
+const pots = [10, 20, 100];
 const botDecisionChance = 0.2; // per half-second tick
 
 const current = (game) => game.rounds.at(-1);
@@ -15,8 +15,8 @@ const waitingOn = (pair) => (finished(pair) ? null : pair.offer === null ? pair.
 const payoffs = (game, pair) => (pair.accepted ? [game.pot - pair.offer, pair.offer] : [0, 0]);
 
 export function create({ pot }) {
-  if (!Object.hasOwn(steps, pot)) throw new RequestError(400, 'Choose a pot of $10, $20 or $100.');
-  return { type: 'ultimatum', phase: 'intro', pot: Number(pot), step: steps[pot], revealed: false, rounds: [] };
+  if (!pots.includes(pot)) throw new RequestError(400, 'Choose a pot of $10, $20 or $100.');
+  return { type: 'ultimatum', phase: 'intro', pot, step: 1, revealed: false, rounds: [] };
 }
 
 export function begin(game, present, { random }) {

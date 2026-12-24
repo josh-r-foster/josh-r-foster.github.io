@@ -1,12 +1,22 @@
 # Classroom games
 
 Live games for a class. The instructor opens a room at `/games/host/` and shows a QR code. Students scan it,
-pick a nickname and play on their phones without an account. There are two games:
+pick a nickname and play on their phones without an account. The rules follow MobLab's
+versions, with settings that suit any Ivey class. There are four games:
 
-- **Ultimatum game** (`ultimatum.mjs`): random pairs, a new partner each round, roles swap.
-- **Double auction** (`auction.mjs`): a continuous double auction with three units per trader and stationary
-  values and costs. The market is placed so that the predicted price isn't a multiple of 5 (or of 10 in a very
-  small class). The prediction stays hidden until the instructor shows it.
+- **Ultimatum game** (`ultimatum.mjs`): splitting a case competition prize in random pairs, with a new
+  partner each round and roles that swap.
+- **Double auction** (`auction.mjs`): a market for Ivey hoodies with three units per trader, falling values, rising
+  costs, and the same values and costs every period. About 87% of the units should trade. A trade at a loss is
+  allowed, but the phone asks first. The market is placed so that the predicted price isn't a multiple of 5 (or of 10 in a very
+  small class).
+- **Guess 2/3 of the average** (`guess.mjs`): whole numbers from 0 to 100, with ties splitting the prize. Phones
+  show the average after each round. The target can also be 1/2 or 4/3 of the average.
+- **Stock X** (`stock.mjs`): an asset market. Everyone starts with 6 shares and $50. Each share pays $0.40 or $1.00
+  after every period, the same draw for everyone, and is worth nothing after the last. Players trade one share at
+  a time and can't borrow or sell short.
+
+Predictions stay hidden until the instructor shows them.
 
 The pages in `games/` publish with the Jekyll site. Cloud Run serves the API, and Firestore keeps a copy of each
 room. Only the configured Google account can open and run rooms.
@@ -23,7 +33,7 @@ Open <http://127.0.0.1:4178/games/host/>, open a room, and add simulated players
 class**. The preview only answers on this computer and keeps rooms in memory. To play as a student, open the
 join link in a private window. Windows of one browser profile share a player.
 
-Run the tests with `node --test` in this directory. One of them plays both games with 70 connected phones.
+Run the tests with `node --test` in this directory. One of them plays all four games with 70 connected phones.
 
 ## How it works
 
