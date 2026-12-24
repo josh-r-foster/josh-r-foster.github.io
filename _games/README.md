@@ -4,8 +4,9 @@ Live games for a class. The instructor opens a room at `/games/host/` and shows 
 pick a nickname and play on their phones without an account. There are two games:
 
 - **Ultimatum game** (`ultimatum.mjs`): random pairs, a new partner each round, roles swap.
-- **Double auction** (`auction.mjs`): a continuous double auction with one unit per trader and stationary
-  values and costs. The competitive prediction stays hidden until the instructor shows it.
+- **Double auction** (`auction.mjs`): a continuous double auction with three units per trader and stationary
+  values and costs. The market is placed so that the predicted price isn't a multiple of 5 (or of 10 in a very
+  small class). The prediction stays hidden until the instructor shows it.
 
 The pages in `games/` publish with the Jekyll site. Cloud Run serves the API, and Firestore keeps a copy of each
 room. Only the configured Google account can open and run rooms.

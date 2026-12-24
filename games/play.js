@@ -62,7 +62,7 @@ const send = (body) => api(`/rooms/${code}/play`, { method: 'POST', token, body 
 const act = (control, body) => submit(control, () => send(body));
 
 const footer = ({ name, game }) => `<footer class="player-bar"><span>${escapeHtml(name)}</span>${
-  game?.round ? `<span>Total <b>${money(game.total)}</b></span>` : ''}</footer>`;
+  game?.round ? `<span>Total <b data-fill="total"></b></span>` : ''}</footer>`;
 
 function show(view) {
   const { game } = view;
@@ -78,6 +78,7 @@ function show(view) {
 function screen(view, content, setup) {
   const { type, phase, round, state } = view.game;
   mount([type, phase, round, state].join('/'), `<section class="phone">${content}</section>${footer(view)}`, setup);
+  fill({ total: money(view.game.total) });
 }
 
 function showUltimatum(view) {
@@ -150,35 +151,43 @@ function showUltimatum(view) {
   }
 }
 
+const unitList = ({ units, traded, phase }, buying) => units.map(({ limit, price }, i) => {
+  const open = phase === 'playing' && i === traded;
+  const result = price !== null ? `${buying ? 'Bought' : 'Sold'} at ${money(price)}` : open ? 'Trading now' : phase === 'playing' ? 'Up next' : 'Not traded';
+  return `<li class="${price !== null ? 'traded' : open ? 'open' : ''}"${open ? ' aria-current="true"' : ''}><span>Unit ${i + 1} ${buying ? 'worth' : 'costs'}</span>
+    <b>${money(limit)}</b><span>${result}</span></li>`;
+}).join('');
+
 function showAuction(view) {
   const { game } = view;
-  const { round, limit, side } = game;
+  const { round, side, units, traded, profit } = game;
   const buying = side === 'buyer';
   const label = `<p class="label">Double auction · Period ${round}</p>`;
   if (game.phase === 'intro') {
     return screen(view, `<p class="label">Double auction</p><h1>Buy low or sell high</h1>
-      <ol class="rules"><li>You'll be a buyer or a seller of one item.</li>
-      <li>Buyers earn what the item is worth to them minus the price. Sellers earn the price minus their cost.</li>
-      <li>Name your own price, or take the best price on offer. You can trade once per period.</li></ol>
+      <ol class="rules"><li>You'll be a buyer or a seller, with three units to trade each period, one at a time.</li>
+      <li>Buyers earn what a unit is worth to them minus the price. Sellers earn the price minus what the unit costs them.</li>
+      <li>Name your own price, or take the best price on offer. You don't have to trade every unit.</li></ol>
       <p>Waiting for the market to open.</p>`);
   }
-  const role = `<p class="role ${side}"><span>${buying ? "You're a buyer. The item is worth" : "You're a seller. The item costs you"}</span><b>${money(limit)}</b></p>`;
+  const list = `<ol class="units ${side}" id="units">${game.state === 'waiting' ? '' : unitList(game, buying)}</ol>`;
   switch (game.state) {
     case 'waiting':
       return screen(view, `${label}<h1>You're in from the next period</h1><p>The market will open again soon.</p>`);
-    case 'traded':
-      return screen(view, `${label}<h1>You ${buying ? 'bought' : 'sold'} at ${money(game.price)}</h1>
-        <p>You earned <b>${money(game.profit)}</b>. ${buying ? `The item was worth ${money(limit)} to you.` : `The item cost you ${money(limit)}.`}</p>`);
-    case 'no-trade':
-      return screen(view, `${label}<h1>You didn't trade</h1><p>You earned $0 this period. ${buying
-        ? `The item is worth ${money(limit)} to you, so you can only gain by paying less than that.`
-        : `The item costs you ${money(limit)}, so you can only gain by selling for more than that.`}</p>`);
+    case 'done':
+      return screen(view, `${label}<h1>You ${buying ? 'bought' : 'sold'} all three units</h1><p>You earned <b>${money(profit)}</b> this period.</p>${list}`);
+    case 'closed':
+      return screen(view, `${label}<h1>You earned ${money(profit)}</h1>
+        <p>You ${buying ? 'bought' : 'sold'} ${traded} of your ${units.length} units this period.</p>${list}`);
     default:
   }
+  const unit = traded + 1;
+  const { limit } = units[traded];
+  // The buttons read the unit from the form, so each order applies to the unit that was on the screen.
   screen(view, `<div class="market-head">${label}<b class="clock" data-fill="clock"></b></div>
-    <h1 class="visually-hidden">Trade now</h1>${role}
+    <h1 class="visually-hidden">Trade now</h1><p class="note">You're a <b>${side}</b>. You've earned <b data-fill="profit"></b> this period.</p>${list}
     <button class="button take" id="take"></button>
-    <form><label for="price">Or name your own price</label>
+    <form><label for="price">Or name your price for unit <span data-fill="unit"></span></label>
     <div class="price-row"><span aria-hidden="true">$</span><input id="price" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" autocomplete="off" required title="A whole number of dollars">
     <button class="button secondary">${buying ? 'Bid' : 'Ask'}</button></div></form>
     ${status}
@@ -188,17 +197,27 @@ function showAuction(view) {
     const form = app.querySelector('form');
     const price = app.querySelector('#price');
     const take = app.querySelector('#take');
-    take.addEventListener('click', () => act(take, { type: 'take', price: Number(take.dataset.price), round }));
-    app.querySelector('#cancel').addEventListener('click', (event) => act(event.currentTarget, { type: 'cancel', round }));
+    const shown = () => ({ round, unit: Number(form.dataset.unit) });
+    take.addEventListener('click', () => act(take, { type: 'take', price: Number(take.dataset.price), ...shown() }));
+    app.querySelector('#cancel').addEventListener('click', (event) => act(event.currentTarget, { type: 'cancel', ...shown() }));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       submit(form, async () => {
-        await send({ type: 'order', price: Number(price.value), round });
+        await send({ type: 'order', price: Number(price.value), ...shown() });
         price.value = '';
       });
     });
   });
   setClock(game.remaining);
+  const form = document.querySelector('.phone form');
+  if (form.dataset.unit !== String(unit)) {
+    if (form.dataset.unit) { // a price typed for the last unit could lose money on this one
+      document.querySelector('#price').value = '';
+      document.querySelector('[data-status]').textContent = '';
+    }
+    form.dataset.unit = unit;
+    document.querySelector('#units').innerHTML = unitList(game, buying);
+  }
   const offer = buying ? game.ask : game.bid;
   const gain = offer === null ? 0 : buying ? limit - offer : offer - limit;
   const take = document.querySelector('#take');
@@ -210,7 +229,10 @@ function showAuction(view) {
     ? `${buying ? 'Buy' : 'Sell'} now at ${money(offer)} and earn ${money(gain)}`
     : `No ${buying ? 'ask' : 'bid'} you can profit from yet`;
   document.querySelector('.mine').hidden = game.mine === null;
-  fill({ bid: money(game.bid), ask: money(game.ask), mine: money(game.mine), recent: game.recent.map(money).join(', ') || 'none yet' });
+  fill({
+    unit, profit: money(profit), bid: money(game.bid), ask: money(game.ask), mine: money(game.mine),
+    recent: game.recent.map(money).join(', ') || 'none yet',
+  });
 }
 
 if (!code) showCodeForm();

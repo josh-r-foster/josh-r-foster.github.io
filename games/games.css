@@ -54,9 +54,13 @@ label { font-weight: 600; }
 .stepper .button { padding: 0; font-size: 24px; }
 .stepper input { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
 .choices { display: grid; gap: 12px; }
-.role { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface-alt); border-left: 6px solid var(--teal); }
-.role.seller { border-color: var(--orange); }
-.role b { font-size: 32px; line-height: 40px; }
+.units { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; font-size: 14px; line-height: 20px; }
+.units li { padding: 8px 4px; border-top: 5px solid var(--rule); background: var(--surface-alt); color: var(--ink-soft); }
+.units span { display: block; }
+.units b { display: block; font-size: 26px; line-height: 34px; font-variant-numeric: tabular-nums; }
+.units .open { border-color: var(--teal); color: var(--ink); outline: 2px solid var(--teal); outline-offset: -2px; }
+.units.seller .open { border-color: var(--orange); outline-color: var(--orange); }
+.units .traded { color: var(--ink); border-color: var(--accent); }
 .take { min-height: 64px; font-variant-numeric: tabular-nums; }
 .price-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
 .price-row input { width: 100%; font-size: 22px; }
